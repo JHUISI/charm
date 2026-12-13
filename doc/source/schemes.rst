@@ -96,15 +96,6 @@ extension and the ``LatticeGroup`` wrapper. The module is opt-in: build it with
     sig = dsa.sign(sk, b"message")
     assert dsa.verify(pk, b"message", sig)
 
-.. toctree::
-   :maxdepth: 1
-   :hidden:
-
-   charm/schemes/latenc/rlwe_pke
-   charm/schemes/latenc/kyber_kem
-   charm/schemes/latenc/dilithium_sig
-   charm/schemes/latenc/lattice_ibe_abb10
-
 Other Schemes
 ^^^^^^^^^^^^^
 
@@ -176,6 +167,31 @@ Other Schemes
    charm/schemes/pksig/pksig_waters
    charm/schemes/pksig/pksig_waters05
    charm/schemes/pksig/pksig_waters09
+   charm/schemes/ibenc/clpkc_rp03
+   charm/schemes/ibenc/ibenc_bb03
+   charm/schemes/ibenc/ibenc_bf01
+   charm/schemes/ibenc/ibenc_ckrs09
+   charm/schemes/ibenc/ibenc_cllww12_z
+   charm/schemes/ibenc/ibenc_CW13_z
+   charm/schemes/ibenc/ibenc_lsw08
+   charm/schemes/ibenc/ibenc_sw05
+   charm/schemes/ibenc/ibenc_waters05
+   charm/schemes/ibenc/ibenc_waters05_z
+   charm/schemes/ibenc/ibenc_waters09
+   charm/schemes/ibenc/ibenc_waters09_z
+   charm/schemes/prenc/pre_afgh06
+   charm/schemes/prenc/pre_bbs98
+   charm/schemes/prenc/pre_nal16
+   charm/schemes/hibenc/hibenc_bb04
+   charm/schemes/hibenc/hibenc_lew11
+   charm/schemes/commit/commit_gs08
+   charm/schemes/commit/commit_pedersen92
+   charm/schemes/grpsig/groupsig_bgls04
+   charm/schemes/grpsig/groupsig_bgls04_var
+   charm/schemes/latenc/dilithium_sig
+   charm/schemes/latenc/kyber_kem
+   charm/schemes/latenc/lattice_ibe_abb10
+   charm/schemes/latenc/rlwe_pke
 
 .. end_auto_scheme_list
 

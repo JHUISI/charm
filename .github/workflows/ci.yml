@@ -95,6 +95,55 @@ jobs:
         name: bandit-security-report
         path: bandit-results.json
 
+  docs:
+    name: Docs (generated pages up to date + build)
+    runs-on: ubuntu-latest
+    if: github.event_name != 'schedule'
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+
+    - name: Install documentation dependencies
+      run: |
+        pip install -r requirements.txt
+        # Sphinx and furo are declared in the [docs] extra of pyproject.toml.
+        python -c "import tomllib; print('\n'.join(tomllib.load(open('pyproject.toml','rb'))['project']['optional-dependencies']['docs']))" > docs-requirements.txt
+        pip install -r docs-requirements.txt
+
+    - name: Regenerate scheme/toolbox/test pages
+      run: python doc/autoschemes.py
+
+    - name: Fail if generated pages are not committed
+      run: |
+        if [ -n "$(git status --porcelain -- doc/source)" ]; then
+          echo "doc/source is out of date. Run 'cd doc && python autoschemes.py' and commit the result:"
+          git status --porcelain -- doc/source
+          exit 1
+        fi
+
+    - name: Build HTML
+      run: sphinx-build -b html -q doc/source docs-html 2> sphinx.log || (cat sphinx.log; exit 1)
+
+    - name: Fail on modules autodoc could not import
+      run: |
+        # lem_scheme runs keygen() at import time and cannot be imported with the
+        # C extensions mocked. Known issue; its page has always been empty.
+        if grep -E "autodoc: failed to import" sphinx.log | grep -v "'lem_scheme'"; then
+          exit 1
+        fi
+
+    - name: Upload built docs
+      uses: actions/upload-artifact@v4
+      with:
+        name: docs-html
+        path: docs-html
+
   fuzzing:
     runs-on: ubuntu-latest
     name: Fuzzing (Atheris)

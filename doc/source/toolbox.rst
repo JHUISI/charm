@@ -14,6 +14,7 @@ primitives like symmetric encryption and hash functions.
 .. toctree::
    :maxdepth: 1
 
+   toolbox/abeintegrity
    toolbox/ABEnc
    toolbox/ABEncMultiAuth
    toolbox/ABEnumeric
@@ -32,6 +33,9 @@ primitives like symmetric encryption and hash functions.
    toolbox/IBSig
    toolbox/integergroup
    toolbox/iterate
+   toolbox/latticegroup
+   toolbox/LatticeKEM
+   toolbox/LatticeSig
    toolbox/matrixops
    toolbox/mpc_utils
    toolbox/msp

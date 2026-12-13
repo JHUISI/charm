@@ -15,17 +15,13 @@ def find_modules(path=".", excludeTests=True):
     for this_path in path: 
         for filename in os.listdir(this_path):
             #print("file: ", filename)
-            if re.match("^[^_][\w]+\.py$", filename):
+            if re.match(r"^[^_]\w+\.py$", filename):
                module = filename[:-3]
                modules.append(module)
 
     #Exclude unit tests
     if excludeTests: modules = [mod for mod in modules if not re.match(".*_test$", mod)]
-    try:
-        for i in skipList:
-            modules.remove(i)    
-    except:
-        pass
+    modules = [mod for mod in modules if mod not in skipList]
     modules.sort(key=str.lower)
     #print("Modules selected =>", modules)
     return modules
@@ -64,19 +60,19 @@ def gen_toc2(keyword, data):
    return replacement
 
 def replace_toc(thefile, keyword, modules, rel_mod_dir):
-   pattern = "\.\. begin_%s.*\.\. end_%s" % (keyword, keyword)
-   replacement= gen_toc(mods, keyword, rel_mod_dir)
+   pattern = r"\.\. begin_%s.*\.\. end_%s" % (keyword, keyword)
+   replacement= gen_toc(modules, keyword, rel_mod_dir)
 
    index_contents = ""
    with open(thefile, mode='r', encoding='utf-8') as index:
       index_contents = index.read()
 
-   new_contents = re.sub(pattern, replacement, index_contents, flags=re.S)
+   new_contents = re.sub(pattern, lambda _m: replacement, index_contents, flags=re.S)
    with open(thefile, mode='w', encoding='utf-8') as newindex:
       newindex.write(new_contents)
 
 def replace_toc2(thefile, keyword, data): #modules, rel_mod_dir):
-   pattern = "\.\. begin_%s.*\.\. end_%s" % (keyword, keyword)
+   pattern = r"\.\. begin_%s.*\.\. end_%s" % (keyword, keyword)
 #   mods, rel_mod_dir = data 
    replacement= gen_toc2(keyword, data)
 
@@ -84,7 +80,7 @@ def replace_toc2(thefile, keyword, data): #modules, rel_mod_dir):
    with open(thefile, mode='r', encoding='utf-8') as index:
       index_contents = index.read()
 
-   new_contents = re.sub(pattern, replacement, index_contents, flags=re.S)
+   new_contents = re.sub(pattern, lambda _m: replacement, index_contents, flags=re.S)
    with open(thefile, mode='w', encoding='utf-8') as newindex:
       newindex.write(new_contents)
 
@@ -115,20 +111,19 @@ def auto_add_rst(modules, rstdir="", create=False):
                f.write(gen_doc_stub(m))
 
 if __name__ == "__main__": 
+   # Paths in config.py are relative to doc/, so run from there regardless of cwd.
+   os.chdir(os.path.dirname(os.path.abspath(__file__)))
+
    #Auto add new schemes
    data = {}
-   mods = list()
    rel_path = '../'
    slash = '/'
-   mod_list = [config.scheme_path, config.abenc_path, config.pkenc_path, config.pksig_path]
-   for p in mod_list:
-       mods.append( find_modules(rel_path + p) )
-   for p in range(len(mod_list)):
-       data[ mod_list[p] + slash] =  mods[ p ]
+   for p in config.scheme_dirs:
+       data[ p + slash ] = find_modules(rel_path + p)
 
    for k,m in data.items():
        auto_add_rst(m, 'source/' + k, True)      
-   replace_toc2('source/schemes.rst', 'auto_scheme_list',  data) #) mods, config.scheme_path + '/')
+   replace_toc2('source/schemes.rst', 'auto_scheme_list',  data)
    
    #Auto add toolbox classes
    print("Adding: ", config.toolbox_path)
