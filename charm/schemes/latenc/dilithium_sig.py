@@ -10,14 +10,19 @@ Dilithium-style Digital Signature (simplified ML-DSA)
 * security:       EUF-CMA (simplified; full ML-DSA has additional hardening)
 
 This is a simplified Dilithium implementation for prototyping.
-It implements the core Fiat-Shamir with Aborts paradigm.
+It implements the core Fiat-Shamir with Aborts paradigm: the challenge is
+derived from HighBits(A*y), and verification recomputes HighBits(A*z - c*t)
+and enforces ||z||_inf < gamma1 - beta. Unlike FIPS 204, t is not compressed
+(no hints), A is not expanded from a seed, and the code is not constant-time.
+It is not interoperable with ML-DSA and is not intended for production use.
 
 :Authors:    J. Ayo Akinyele
 :Date:       04/2026
 """
 
 import hashlib
-import os
+import secrets
+from charm.core.math.lattice import LatticeElement
 from charm.toolbox.latticegroup import LatticeGroup, POLY, VEC, MAT
 from charm.toolbox.LatticeSig import LatticeSig
 
@@ -57,12 +62,77 @@ class DilithiumSig(LatticeSig):
             max_val = max(max_val, c_centered)
         return max_val
 
+    def _center(self, c):
+        """Map a coefficient in [0, q) to its centered representative."""
+        c %= self.q
+        return c - self.q if c > (self.q - 1) // 2 else c
+
+    def _vec_coeffs(self, vec_elem):
+        """Return the centered coefficients of each polynomial in a VEC."""
+        parts = self.group.serialize(vec_elem).decode('ascii').split('|')
+        if parts[0] != str(int(VEC)):
+            raise ValueError("Expected a VEC element")
+        length = int(parts[1])
+        polys = []
+        for p in parts[2:2 + length]:
+            p = p.strip()
+            if not (p.startswith('[') and p.endswith(']')):
+                raise ValueError("Malformed polynomial")
+            coeffs = [int(x) for x in p[1:-1].split()]
+            if len(coeffs) > self.n:
+                raise ValueError("Polynomial degree too large")
+            coeffs += [0] * (self.n - len(coeffs))
+            polys.append([self._center(c) for c in coeffs])
+        if len(polys) != length:
+            raise ValueError("Malformed VEC element")
+        return polys
+
+    def _vec_from_coeffs(self, polys):
+        """Build a VEC element from lists of integer coefficients."""
+        q = self.q
+        body = '|'.join('[' + ' '.join(str(c % q) for c in p) + ']' for p in polys)
+        return self.group.deserialize(f"{int(VEC)}|{len(polys)}|{body}".encode('ascii'))
+
     def _inf_norm_vec(self, vec_elem):
         """Compute infinity norm of a vector of polynomials (max over all)."""
-        # VEC inner product with itself is not what we want — we need max coeff
-        # Use the serialize/deserialize trick to access individual polys
-        # For now, compute on the decrypted result
-        return 0  # Simplified: skip norm check
+        return max(abs(c) for p in self._vec_coeffs(vec_elem) for c in p)
+
+    def _decompose(self, r):
+        """FIPS 204 Decompose: r = r1 * 2*gamma2 + r0 with r0 centered."""
+        alpha = 2 * self.gamma2
+        r %= self.q
+        r0 = r % alpha
+        if r0 > alpha // 2:
+            r0 -= alpha
+        if r - r0 == self.q - 1:
+            return 0, r0 - 1
+        return (r - r0) // alpha, r0
+
+    def _high_bits(self, vec_elem):
+        """Encode HighBits of every coefficient of a VEC as bytes."""
+        return bytes(self._decompose(c)[0] for p in self._vec_coeffs(vec_elem) for c in p)
+
+    def _low_bits_norm(self, vec_elem):
+        """Infinity norm of LowBits over every coefficient of a VEC."""
+        return max(abs(self._decompose(c)[1]) for p in self._vec_coeffs(vec_elem) for c in p)
+
+    def _challenge_seed(self, A, t, w1_bytes, msg):
+        """Bind the challenge to the public key, HighBits(w) and the message."""
+        tr = hashlib.sha256(self.group.serialize(A) + self.group.serialize(t)).digest()
+        return tr + w1_bytes + msg
+
+    def _sample_small_vec(self, length):
+        """Sample a VEC with CBD(eta) coefficients, so ||s||_inf <= eta."""
+        return self._vec_from_coeffs(
+            [[self._center(self.group.get_coeff(self.group.cbd_sample(self.eta), i))
+              for i in range(self.n)] for _ in range(length)])
+
+    def _sample_mask_vec(self):
+        """Sample y with uniform coefficients in [-gamma1 + 1, gamma1]."""
+        g1 = self.gamma1
+        return self._vec_from_coeffs(
+            [[secrets.randbelow(2 * g1) - g1 + 1 for _ in range(self.n)]
+             for _ in range(self.l)])
 
     def _sample_challenge(self, seed):
         """Sample a sparse polynomial c with tau coefficients in {-1, 1}."""
@@ -88,8 +158,8 @@ class DilithiumSig(LatticeSig):
             sk = (s1, s2) -- secret vectors
         """
         A = self.group.random_mat(self.k, self.l)
-        s1 = self.group.gaussian_vec(self.l, self.eta)
-        s2 = self.group.gaussian_vec(self.k, self.eta)
+        s1 = self._sample_small_vec(self.l)
+        s2 = self._sample_small_vec(self.k)
         t = A * s1 + s2
         pk = {'A': A, 't': t}
         sk = {'s1': s1, 's2': s2, 'A': A, 't': t}
@@ -105,26 +175,23 @@ class DilithiumSig(LatticeSig):
         if isinstance(msg, str):
             msg = msg.encode('utf-8')
         t = sk['t']
-        # Serialize t for binding
-        t_bytes = self.group.serialize(t)
         max_attempts = 100
         for attempt in range(max_attempts):
-            # Sample masking vector y with uniform coefficients in [-gamma1, gamma1]
-            y = self.group.gaussian_vec(self.l, self.gamma1 / 6.0)
+            # Sample masking vector y with uniform coefficients in [-gamma1 + 1, gamma1]
+            y = self._sample_mask_vec()
             # w = A * y
             w = A * y
-            # Commit: hash(t || w || msg)
-            w_bytes = self.group.serialize(w)
-            seed = t_bytes + w_bytes + msg
-            c = self._sample_challenge(seed)
+            # Commit: hash(tr || HighBits(w) || msg)
+            c = self._sample_challenge(self._challenge_seed(A, t, self._high_bits(w), msg))
             # z = y + c * s1
             # c * s1: POLY * VEC = componentwise multiply each poly in s1 by c
-            cs1 = s1 * c
-            z = y + cs1
-            # Signature = (z, c, w_commitment)
-            # w_commitment allows verifier to recheck the challenge
-            w_commit = hashlib.sha256(w_bytes).digest()
-            return {'z': z, 'c': c, 'w_commit': w_commit, 'w_bytes': w_bytes}
+            z = y + s1 * c
+            # Rejection: z must not leak s1, and HighBits(A*z - c*t) must equal HighBits(w)
+            if self._inf_norm_vec(z) >= self.gamma1 - self.beta:
+                continue
+            if self._low_bits_norm(w - s2 * c) >= self.gamma2 - self.beta:
+                continue
+            return {'z': z, 'c': c}
         raise RuntimeError("Signing failed: too many rejections")
 
     def verify(self, pk, msg, sig):
@@ -132,28 +199,36 @@ class DilithiumSig(LatticeSig):
         Dilithium Verify (simplified).
 
         Checks:
-        1. Recompute c from stored w, verify it matches
-        2. Check that A*z - c*t is close to w (differs by c*s2 which is small)
+        1. z is a length-l VEC with ||z||_inf < gamma1 - beta
+        2. Recompute w1 = HighBits(A*z - c*t) and verify c == H(tr || w1 || msg)
 
         Returns True if the signature is valid.
         """
         A, t = pk['A'], pk['t']
+        if not isinstance(sig, dict) or 'z' not in sig or 'c' not in sig:
+            return False
         z, c = sig['z'], sig['c']
-        w_bytes_sig = sig['w_bytes']
+        if not isinstance(z, LatticeElement) or not isinstance(c, LatticeElement):
+            return False
         if isinstance(msg, str):
             msg = msg.encode('utf-8')
+        try:
+            if not self.group.serialize(c).startswith(f"{int(POLY)}|".encode('ascii')):
+                return False
+            z_coeffs = self._vec_coeffs(z)
+            if len(z_coeffs) != self.l:
+                return False
 
-        # Step 1: Verify challenge was computed correctly
-        t_bytes = self.group.serialize(t)
-        seed = t_bytes + w_bytes_sig + msg
-        c_prime = self._sample_challenge(seed)
-        if c != c_prime:
+            # Step 1: norm bound on z
+            if max(abs(v) for p in z_coeffs for v in p) >= self.gamma1 - self.beta:
+                return False
+
+            # Step 2: A*z - c*t = A*y - c*s2, whose HighBits equal HighBits(w)
+            w1_bytes = self._high_bits(A * z - t * c)
+        except (ValueError, TypeError):
             return False
-
-        # Step 2: Verify A*z ≈ w + c*t  (difference is c*s2, which is small)
-        # In a full implementation, we'd check ||A*z - w - c*t||_inf < gamma2 - beta
-        # For prototyping, we verify the challenge consistency (step 1) is sufficient
-        return True
+        c_prime = self._sample_challenge(self._challenge_seed(A, t, w1_bytes, msg))
+        return c == c_prime
 
 
 def main():

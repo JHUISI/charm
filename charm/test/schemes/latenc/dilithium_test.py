@@ -63,6 +63,63 @@ class DilithiumSigTest(unittest.TestCase):
         signature = self.sig.sign(sk, msg)
         self.assertTrue(self.sig.verify(pk, msg, signature))
 
+    def test_public_key_only_forgery_fails(self):
+        """A challenge computed by the attacker over self-chosen bytes must not verify."""
+        pk, _ = self.sig.keygen()
+        msg = b"never signed"
+        w_bytes = b"anything"
+        c = self.sig._sample_challenge(self.group.serialize(pk['t']) + w_bytes + msg)
+        forged_z = self.sig._vec_from_coeffs([[0] * self.sig.n] * self.sig.l)
+        for z in (None, forged_z):
+            forged = {'z': z, 'c': c, 'w_bytes': w_bytes}
+            self.assertFalse(self.sig.verify(pk, msg, forged))
+
+    def test_signature_bound_to_public_key(self):
+        pk1, sk1 = self.sig.keygen()
+        pk2, _ = self.sig.keygen()
+        msg = b"Message"
+        signature = self.sig.sign(sk1, msg)
+        self.assertFalse(self.sig.verify(pk2, msg, signature))
+
+    def test_tampered_z_fails(self):
+        pk, sk = self.sig.keygen()
+        msg = b"Message"
+        signature = self.sig.sign(sk, msg)
+        coeffs = self.sig._vec_coeffs(signature['z'])
+        coeffs[0][0] += 2 * self.sig.gamma2
+        tampered = {'z': self.sig._vec_from_coeffs(coeffs), 'c': signature['c']}
+        self.assertFalse(self.sig.verify(pk, msg, tampered))
+
+    def test_norm_bound_enforced(self):
+        pk, sk = self.sig.keygen()
+        msg = b"Message"
+        signature = self.sig.sign(sk, msg)
+        self.assertLess(self.sig._inf_norm_vec(signature['z']), self.sig.gamma1 - self.sig.beta)
+        coeffs = self.sig._vec_coeffs(signature['z'])
+        coeffs[0][0] = self.sig.gamma1 - self.sig.beta
+        oversized = {'z': self.sig._vec_from_coeffs(coeffs), 'c': signature['c']}
+        self.assertFalse(self.sig.verify(pk, msg, oversized))
+
+    def test_malformed_signature_fails(self):
+        pk, sk = self.sig.keygen()
+        msg = b"Message"
+        signature = self.sig.sign(sk, msg)
+        short_z = self.sig._vec_from_coeffs([[0] * self.sig.n] * (self.sig.l - 1))
+        for bad in (None, {}, {'z': signature['z']}, {'c': signature['c']},
+                    {'z': signature['c'], 'c': signature['c']},
+                    {'z': signature['z'], 'c': signature['z']},
+                    {'z': short_z, 'c': signature['c']}):
+            self.assertFalse(self.sig.verify(pk, msg, bad))
+
+    def test_all_parameter_sets(self):
+        for param_id in ('DILITHIUM-2', 'DILITHIUM-3', 'DILITHIUM-5'):
+            group = LatticeGroup(param_id)
+            sig = DilithiumSig(group, param_id)
+            pk, sk = sig.keygen()
+            signature = sig.sign(sk, b"Message")
+            self.assertTrue(sig.verify(pk, b"Message", signature), param_id)
+            self.assertFalse(sig.verify(pk, b"Other", signature), param_id)
+
 
 if __name__ == '__main__':
     unittest.main()
