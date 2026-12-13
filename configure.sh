@@ -473,7 +473,7 @@ fi
 
 # Python version handling logic. We prefer the argument path given by --python 
 # If not specified, we check if python is python 3. 
-# Baring that, we try python3, python3.14, python3.13, etc 
+# Baring that, we try python3, python3.15, python3.14, etc 
 
 python3_found="no"
 is_python_version(){
@@ -507,7 +507,7 @@ if [ -n "$python_path" ]; then
             exit 1
         fi 
 else
-        for pyversion in python python3 python3.14 python3.13 python3.12 python3.11
+        for pyversion in python python3 python3.15 python3.14 python3.13 python3.12 python3.11
         do 
             if (is_python_version `which $pyversion`); then
                 python3_found="yes"

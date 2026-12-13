@@ -66,7 +66,7 @@ Charm uses a hybrid design: performance-intensive mathematical operations are im
 
 | Component | Supported Versions |
 |-----------|-------------------|
-| **Python** | 3.11, 3.12, 3.13, 3.14 |
+| **Python** | 3.11, 3.12, 3.13, 3.14, 3.15 |
 | **Operating Systems** | Linux, macOS, Windows |
 | **OpenSSL** | 3.0+ |
 

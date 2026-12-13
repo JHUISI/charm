@@ -14,7 +14,7 @@ jobs:
       fail-fast: false
       matrix:
         # Python 3.12+ re-enabled with per-test timeout to identify hanging tests
-        python-version: ['3.11', '3.12', '3.13', '3.14']
+        python-version: ['3.11', '3.12', '3.13', '3.14', '3.15']
 
     steps:
     - uses: actions/checkout@v4
@@ -86,7 +86,7 @@ jobs:
       fail-fast: false
       matrix:
         # Python 3.12+ re-enabled with per-test timeout to identify hanging tests
-        python-version: ['3.11', '3.12', '3.13', '3.14']
+        python-version: ['3.11', '3.12', '3.13', '3.14', '3.15']
 
     steps:
     - uses: actions/checkout@v4
@@ -154,7 +154,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ['3.11', '3.12', '3.13', '3.14']
+        python-version: ['3.11', '3.12', '3.13', '3.14', '3.15']
 
     steps:
     - uses: actions/checkout@v4
@@ -349,9 +349,9 @@ jobs:
         make -j$(sysctl -n hw.ncpu) && sudo make install
 
     - name: Build wheels (including lattice module)
-      uses: pypa/cibuildwheel@v2.21.3
+      uses: pypa/cibuildwheel@v4.3.5
       env:
-        CIBW_BUILD: cp311-* cp312-* cp313-* cp314-*
+        CIBW_BUILD: cp311-* cp312-* cp313-* cp314-* cp315-*
         CIBW_SKIP: "*-musllinux_* *-win32 *-manylinux_i686"
         CIBW_ENVIRONMENT: "LAT_MOD=yes"
         CIBW_BEFORE_BUILD_LINUX: "./configure.sh"

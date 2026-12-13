@@ -113,7 +113,7 @@ detect_python() {
     if [ -n "$PYTHON_PATH" ]; then
         PYTHON="$PYTHON_PATH"
     else
-        for py in python3.14 python3.13 python3.12 python3.11 python3; do
+        for py in python3.15 python3.14 python3.13 python3.12 python3.11 python3; do
             if command -v "$py" &> /dev/null; then
                 local version
                 # Use format() instead of f-strings for Python 2.x compatibility during detection
