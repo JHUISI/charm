@@ -59,7 +59,7 @@ If you see this output, the embed API is working correctly. Continue reading for
 
 | Dependency | Version | Purpose | Required |
 |------------|---------|---------|----------|
-| **Python** | 3.8 - 3.11 | Runtime interpreter | ✅ Yes |
+| **Python** | 3.11+ | Runtime interpreter | ✅ Yes |
 | **Python dev headers** | Same as Python | `Python.h` for compilation | ✅ Yes |
 | **GMP** | 5.0+ | Big number arithmetic | ✅ Yes |
 | **PBC** | 1.0.0 | Pairing-based cryptography | ✅ Yes |

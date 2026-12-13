@@ -113,7 +113,7 @@ detect_python() {
     if [ -n "$PYTHON_PATH" ]; then
         PYTHON="$PYTHON_PATH"
     else
-        for py in python3.12 python3.11 python3.10 python3.9 python3.8 python3; do
+        for py in python3.14 python3.13 python3.12 python3.11 python3; do
             if command -v "$py" &> /dev/null; then
                 local version
                 # Use format() instead of f-strings for Python 2.x compatibility during detection
@@ -124,8 +124,8 @@ detect_python() {
                 local major minor
                 major=$(echo "$version" | cut -d. -f1)
                 minor=$(echo "$version" | cut -d. -f2)
-                # Check for Python 3.8+ (major > 3, or major == 3 and minor >= 8)
-                if [ "$major" -gt 3 ] || { [ "$major" -eq 3 ] && [ "$minor" -ge 8 ]; }; then
+                # Check for Python 3.11+ (major > 3, or major == 3 and minor >= 11)
+                if [ "$major" -gt 3 ] || { [ "$major" -eq 3 ] && [ "$minor" -ge 11 ]; }; then
                     PYTHON="$py"
                     break
                 fi
@@ -134,7 +134,7 @@ detect_python() {
     fi
 
     if [ -z "${PYTHON:-}" ]; then
-        fatal "Python 3.8+ not found. Please install Python 3.8 or later."
+        fatal "Python 3.11+ not found. Please install Python 3.11 or later."
     fi
 
     info "Using Python: $PYTHON ($($PYTHON --version))"

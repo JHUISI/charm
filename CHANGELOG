@@ -10,6 +10,11 @@ Security / compatibility:
   authentication. YAHK14 returns False for an unsatisfied policy instead of GT 1.
 - See docs/abe-input-integrity.md for format and security boundaries.
 
+Breaking / platform support:
+- Drop Python 3.8, 3.9 and 3.10 (end of life). Python 3.11 is now the minimum
+  supported version; CI, wheels (cibuildwheel), tox, python_requires and the
+  install/configure scripts now target Python 3.11-3.14.
+
 v0.63 release (Lattice-based / post-quantum cryptography)
 ---------------------------------------------------------
 Added:

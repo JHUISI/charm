@@ -12,7 +12,7 @@ installation blocks highlighting each respective implementation.
 
 Before we begin, please note the current dependencies:
     
-- Python 3.8 or later (Python 2 is no longer supported)
+- Python 3.11 or later (Python 2 is no longer supported)
 
 - Pyparsing http://pyparsing.wikispaces.com/
 

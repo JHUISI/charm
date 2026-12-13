@@ -13,7 +13,7 @@ UNAME_M := $(shell uname -m 2>/dev/null || echo x86_64)
 # ============================================================================
 # Python Configuration
 # ============================================================================
-# Get Python library flags - try --embed first (Python 3.8+), fall back to older style
+# Get Python library flags - try --embed first (Python 3.8+; Charm requires 3.11+), fall back to older style
 PY_LIB := $(shell python3-config --ldflags --embed 2>/dev/null || python3-config --ldflags 2>/dev/null)
 PY_INC := $(shell python3-config --includes 2>/dev/null)
 
