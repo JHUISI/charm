@@ -9,6 +9,12 @@ Security / compatibility:
 - Preserve YJ14 ciphertext revocation updates; revoked users now fail payload
   authentication. YAHK14 returns False for an unsatisfied policy instead of GT 1.
 - See docs/abe-input-integrity.md for format and security boundaries.
+- Fix Dilithium (charm.schemes.latenc.dilithium_sig) signature forgery: verify()
+  built the Fiat-Shamir challenge from signature-supplied data and never used z,
+  so anyone with only the public key could forge signatures. verify() now
+  recomputes HighBits(A*z - c*t) and enforces ||z||_inf < gamma1 - beta; sign()
+  applies the matching rejection sampling. Signatures are now {z, c}; signatures
+  from earlier versions no longer verify. Reported by @kta1kri.
 
 Breaking / platform support:
 - Drop Python 3.8, 3.9 and 3.10 (end of life). Python 3.11 is now the minimum
