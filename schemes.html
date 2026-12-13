@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="aggrsign_bls" href="charm/schemes/aggrsign_bls.html"><link rel="prev" title="For App Developers" href="developers.html">
+<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="rlwe_pke" href="charm/schemes/latenc/rlwe_pke.html"><link rel="prev" title="For App Developers" href="developers.html">
         <link rel="prefetch" href="_static/charm_logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
@@ -214,6 +214,10 @@
 </ul>
 <ul class="current">
 <li class="toctree-l1 current has-children current-page"><a class="current reference internal" href="#">Implemented Schemes</a><input aria-label="Toggle navigation of Implemented Schemes" checked="" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="charm/schemes/latenc/rlwe_pke.html">rlwe_pke</a></li>
+<li class="toctree-l2"><a class="reference internal" href="charm/schemes/latenc/kyber_kem.html">kyber_kem</a></li>
+<li class="toctree-l2"><a class="reference internal" href="charm/schemes/latenc/dilithium_sig.html">dilithium_sig</a></li>
+<li class="toctree-l2"><a class="reference internal" href="charm/schemes/latenc/lattice_ibe_abb10.html">lattice_ibe_abb10</a></li>
 <li class="toctree-l2"><a class="reference internal" href="charm/schemes/aggrsign_bls.html">aggrsign_bls</a></li>
 <li class="toctree-l2"><a class="reference internal" href="charm/schemes/aggrsign_MuSig.html">aggrsign_MuSig</a></li>
 <li class="toctree-l2"><a class="reference internal" href="charm/schemes/blindsig_ps16.html">blindsig_ps16</a></li>
@@ -477,6 +481,63 @@ See <a class="reference internal" href="threshold.html"><span class="doc">Thresh
 </pre></div>
 </div>
 </section>
+<section id="lattice-based-post-quantum-schemes">
+<h2>Lattice-Based (Post-Quantum) Schemes<a class="headerlink" href="#lattice-based-post-quantum-schemes" title="Link to this heading">¶</a></h2>
+<p>Charm includes four lattice-based schemes built on the <code class="docutils literal notranslate"><span class="pre">charm.core.math.lattice</span></code> C++
+extension and the <code class="docutils literal notranslate"><span class="pre">LatticeGroup</span></code> wrapper. The module is opt-in: build it with
+<code class="docutils literal notranslate"><span class="pre">LAT_MOD=yes</span></code> or <code class="docutils literal notranslate"><span class="pre">./configure.sh</span> <span class="pre">--enable-lattice</span></code> (requires NTL).</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>These are simplified prototypes. They are not interoperable with FIPS 203 / FIPS 204
+and are not constant-time. Do not use them in production.</p>
+</div>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 40.0%" />
+<col style="width: 35.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Scheme</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Parameter sets</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="charm/schemes/latenc/rlwe_pke.html"><span class="doc">RLWE-PKE</span></a></p></td>
+<td><p>Ring-LWE public key encryption (LPR)</p></td>
+<td><p>any <code class="docutils literal notranslate"><span class="pre">LatticeGroup</span></code> (e.g. <code class="docutils literal notranslate"><span class="pre">RLWE-256-7681</span></code>)</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="charm/schemes/latenc/kyber_kem.html"><span class="doc">Kyber KEM</span></a></p></td>
+<td><p>Simplified ML-KEM (FIPS 203) key encapsulation</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">KYBER-512</span></code>, <code class="docutils literal notranslate"><span class="pre">KYBER-768</span></code>, <code class="docutils literal notranslate"><span class="pre">KYBER-1024</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="charm/schemes/latenc/dilithium_sig.html"><span class="doc">Dilithium</span></a></p></td>
+<td><p>Simplified ML-DSA (FIPS 204) digital signatures</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">DILITHIUM-2</span></code>, <code class="docutils literal notranslate"><span class="pre">DILITHIUM-3</span></code>, <code class="docutils literal notranslate"><span class="pre">DILITHIUM-5</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="charm/schemes/latenc/lattice_ibe_abb10.html"><span class="doc">Lattice IBE</span></a></p></td>
+<td><p>Simplified ABB10 identity-based encryption</p></td>
+<td><p>any <code class="docutils literal notranslate"><span class="pre">LatticeGroup</span></code> (e.g. <code class="docutils literal notranslate"><span class="pre">RLWE-256-7681</span></code>)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Quick Example (Dilithium):</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">charm.toolbox.latticegroup</span><span class="w"> </span><span class="kn">import</span> <span class="n">LatticeGroup</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">charm.schemes.latenc.dilithium_sig</span><span class="w"> </span><span class="kn">import</span> <span class="n">DilithiumSig</span>
+
+<span class="n">group</span> <span class="o">=</span> <span class="n">LatticeGroup</span><span class="p">(</span><span class="s1">&#39;DILITHIUM-2&#39;</span><span class="p">)</span>
+<span class="n">dsa</span> <span class="o">=</span> <span class="n">DilithiumSig</span><span class="p">(</span><span class="n">group</span><span class="p">,</span> <span class="s1">&#39;DILITHIUM-2&#39;</span><span class="p">)</span>
+<span class="n">pk</span><span class="p">,</span> <span class="n">sk</span> <span class="o">=</span> <span class="n">dsa</span><span class="o">.</span><span class="n">keygen</span><span class="p">()</span>
+<span class="n">sig</span> <span class="o">=</span> <span class="n">dsa</span><span class="o">.</span><span class="n">sign</span><span class="p">(</span><span class="n">sk</span><span class="p">,</span> <span class="sa">b</span><span class="s2">&quot;message&quot;</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">dsa</span><span class="o">.</span><span class="n">verify</span><span class="p">(</span><span class="n">pk</span><span class="p">,</span> <span class="sa">b</span><span class="s2">&quot;message&quot;</span><span class="p">,</span> <span class="n">sig</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="toctree-wrapper compound">
+</div>
+</section>
 <section id="other-schemes">
 <h2>Other Schemes<a class="headerlink" href="#other-schemes" title="Link to this heading">¶</a></h2>
 <div class="toctree-wrapper compound">
@@ -555,12 +616,12 @@ See <a class="reference internal" href="threshold.html"><span class="doc">Thresh
       <footer>
         
         <div class="related-pages">
-          <a class="next-page" href="charm/schemes/aggrsign_bls.html">
+          <a class="next-page" href="charm/schemes/latenc/rlwe_pke.html">
               <div class="page-info">
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">aggrsign_bls</div>
+                <div class="title">rlwe_pke</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
@@ -608,6 +669,7 @@ See <a class="reference internal" href="threshold.html"><span class="doc">Thresh
             <ul>
 <li><a class="reference internal" href="#">Implemented Schemes</a><ul>
 <li><a class="reference internal" href="#threshold-signatures">Threshold Signatures</a></li>
+<li><a class="reference internal" href="#lattice-based-post-quantum-schemes">Lattice-Based (Post-Quantum) Schemes</a></li>
 <li><a class="reference internal" href="#other-schemes">Other Schemes</a></li>
 </ul>
 </li>

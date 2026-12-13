@@ -212,6 +212,10 @@
 </ul>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="schemes.html">Implemented Schemes</a><input aria-label="Toggle navigation of Implemented Schemes" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="charm/schemes/latenc/rlwe_pke.html">rlwe_pke</a></li>
+<li class="toctree-l2"><a class="reference internal" href="charm/schemes/latenc/kyber_kem.html">kyber_kem</a></li>
+<li class="toctree-l2"><a class="reference internal" href="charm/schemes/latenc/dilithium_sig.html">dilithium_sig</a></li>
+<li class="toctree-l2"><a class="reference internal" href="charm/schemes/latenc/lattice_ibe_abb10.html">lattice_ibe_abb10</a></li>
 <li class="toctree-l2"><a class="reference internal" href="charm/schemes/aggrsign_bls.html">aggrsign_bls</a></li>
 <li class="toctree-l2"><a class="reference internal" href="charm/schemes/aggrsign_MuSig.html">aggrsign_MuSig</a></li>
 <li class="toctree-l2"><a class="reference internal" href="charm/schemes/blindsig_ps16.html">blindsig_ps16</a></li>
@@ -1223,6 +1227,8 @@
           <li><a href="toolbox/pairinggroup.html#pairinggroup.PairingGroup.debug">(pairinggroup.PairingGroup method)</a>
 </li>
         </ul></li>
+        <li><a href="charm/schemes/latenc/kyber_kem.html#kyber_kem.KyberKEM.decapsulate">decapsulate() (kyber_kem.KyberKEM method)</a>
+</li>
         <li><a href="toolbox/ecgroup.html#ecgroup.ECGroup.decode">decode() (ecgroup.ECGroup method)</a>
 
         <ul>
@@ -1306,6 +1312,8 @@
 </li>
           <li><a href="charm/adapters/kpabenc_adapt_hybrid.html#kpabenc_adapt_hybrid.HybridABEnc.decrypt">(kpabenc_adapt_hybrid.HybridABEnc method)</a>
 </li>
+          <li><a href="charm/schemes/latenc/lattice_ibe_abb10.html#lattice_ibe_abb10.LatticeIBE.decrypt">(lattice_ibe_abb10.LatticeIBE method)</a>
+</li>
           <li><a href="charm/schemes/abenc/pk_hve08.html#pk_hve08.HVE08.decrypt">(pk_hve08.HVE08 method)</a>
 </li>
           <li><a href="toolbox/PKEnc.html#PKEnc.PKEnc.decrypt">(PKEnc.PKEnc method)</a>
@@ -1329,6 +1337,8 @@
           <li><a href="charm/schemes/pkenc/pkenc_rsa.html#pkenc_rsa.RSA_Enc.decrypt">(pkenc_rsa.RSA_Enc method)</a>
 </li>
           <li><a href="toolbox/PREnc.html#PREnc.PREnc.decrypt">(PREnc.PREnc method)</a>
+</li>
+          <li><a href="charm/schemes/latenc/rlwe_pke.html#rlwe_pke.RLWE_PKE.decrypt">(rlwe_pke.RLWE_PKE method)</a>
 </li>
           <li><a href="toolbox/symcrypto.html#symcrypto.AESGCMCryptoAbstraction.decrypt">(symcrypto.AESGCMCryptoAbstraction method)</a>
 </li>
@@ -1388,6 +1398,15 @@
 </li>
         </ul></li>
         <li><a href="toolbox/FSA.html#FSA.difference">difference() (in module FSA)</a>
+</li>
+        <li>
+    dilithium_sig
+
+        <ul>
+          <li><a href="charm/schemes/latenc/dilithium_sig.html#module-dilithium_sig">module</a>
+</li>
+        </ul></li>
+        <li><a href="charm/schemes/latenc/dilithium_sig.html#dilithium_sig.DilithiumSig">DilithiumSig (class in dilithium_sig)</a>
 </li>
         <li><a href="threshold.html#charm.schemes.threshold.DKLS23">DKLS23 (class in charm.schemes.threshold)</a>
 </li>
@@ -1484,6 +1503,8 @@
 </li>
         <li><a href="test/encap_bchk05_test.html#encap_bchk05_test.EncapBCHKTest">EncapBCHKTest (class in encap_bchk05_test)</a>
 </li>
+        <li><a href="charm/schemes/latenc/kyber_kem.html#kyber_kem.KyberKEM.encapsulate">encapsulate() (kyber_kem.KyberKEM method)</a>
+</li>
         <li><a href="toolbox/ecgroup.html#ecgroup.ECGroup.encode">encode() (ecgroup.ECGroup method)</a>
 
         <ul>
@@ -1573,6 +1594,8 @@
 </li>
           <li><a href="charm/adapters/kpabenc_adapt_hybrid.html#kpabenc_adapt_hybrid.HybridABEnc.encrypt">(kpabenc_adapt_hybrid.HybridABEnc method)</a>
 </li>
+          <li><a href="charm/schemes/latenc/lattice_ibe_abb10.html#lattice_ibe_abb10.LatticeIBE.encrypt">(lattice_ibe_abb10.LatticeIBE method)</a>
+</li>
           <li><a href="charm/schemes/abenc/pk_hve08.html#pk_hve08.HVE08.encrypt">(pk_hve08.HVE08 method)</a>
 </li>
           <li><a href="toolbox/PKEnc.html#PKEnc.PKEnc.encrypt">(PKEnc.PKEnc method)</a>
@@ -1598,6 +1621,8 @@
           <li><a href="charm/schemes/pre_mg07.html#pre_mg07.PreGA.encrypt">(pre_mg07.PreGA method)</a>
 </li>
           <li><a href="toolbox/PREnc.html#PREnc.PREnc.encrypt">(PREnc.PREnc method)</a>
+</li>
+          <li><a href="charm/schemes/latenc/rlwe_pke.html#rlwe_pke.RLWE_PKE.encrypt">(rlwe_pke.RLWE_PKE method)</a>
 </li>
           <li><a href="toolbox/symcrypto.html#symcrypto.AESGCMCryptoAbstraction.encrypt">(symcrypto.AESGCMCryptoAbstraction method)</a>
 </li>
@@ -2295,11 +2320,17 @@
 </li>
           <li><a href="charm/schemes/abenc/dfa_fe12.html#dfa_fe12.FE_DFA.keygen">(dfa_fe12.FE_DFA method)</a>
 </li>
+          <li><a href="charm/schemes/latenc/dilithium_sig.html#dilithium_sig.DilithiumSig.keygen">(dilithium_sig.DilithiumSig method)</a>
+</li>
           <li><a href="toolbox/IBSig.html#IBSig.IBSig.keygen">(IBSig.IBSig method)</a>
 </li>
           <li><a href="charm/schemes/joye_scheme.html#joye_scheme.Joye.keygen">(joye_scheme.Joye method)</a>
 </li>
           <li><a href="charm/adapters/kpabenc_adapt_hybrid.html#kpabenc_adapt_hybrid.HybridABEnc.keygen">(kpabenc_adapt_hybrid.HybridABEnc method)</a>
+</li>
+          <li><a href="charm/schemes/latenc/kyber_kem.html#kyber_kem.KyberKEM.keygen">(kyber_kem.KyberKEM method)</a>
+</li>
+          <li><a href="charm/schemes/latenc/lattice_ibe_abb10.html#lattice_ibe_abb10.LatticeIBE.keygen">(lattice_ibe_abb10.LatticeIBE method)</a>
 </li>
           <li><a href="charm/schemes/abenc/pk_hve08.html#pk_hve08.HVE08.keygen">(pk_hve08.HVE08 method)</a>
 </li>
@@ -2379,6 +2410,8 @@
         <li><a href="toolbox/PREnc.html#PREnc.PREnc.keygen">keygen() (PREnc.PREnc method)</a>
 
         <ul>
+          <li><a href="charm/schemes/latenc/rlwe_pke.html#rlwe_pke.RLWE_PKE.keygen">(rlwe_pke.RLWE_PKE method)</a>
+</li>
           <li><a href="charm/schemes/abenc/waters11.html#waters11.Waters11.keygen">(waters11.Waters11 method)</a>
 </li>
         </ul></li>
@@ -2391,6 +2424,15 @@
           <li><a href="charm/adapters/kpabenc_adapt_hybrid.html#module-kpabenc_adapt_hybrid">module</a>
 </li>
         </ul></li>
+        <li>
+    kyber_kem
+
+        <ul>
+          <li><a href="charm/schemes/latenc/kyber_kem.html#module-kyber_kem">module</a>
+</li>
+        </ul></li>
+        <li><a href="charm/schemes/latenc/kyber_kem.html#kyber_kem.KyberKEM">KyberKEM (class in kyber_kem)</a>
+</li>
     </ul></td>
   </tr></table>
 </section>
@@ -2417,13 +2459,22 @@
         </ul></li>
         <li><a href="toolbox/FSA.html#FSA.FSA.labels">labels() (FSA.FSA method)</a>
 </li>
-    </ul></td>
-    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="toolbox/FSA.html#FSA.labelString">labelString() (in module FSA)</a>
 </li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="toolbox/threshold_sharing.html#threshold_sharing.ThresholdSharing.lagrange_coefficient">lagrange_coefficient() (threshold_sharing.ThresholdSharing method)</a>
 </li>
         <li><a href="charm/schemes/pksig/pksig_lamport.html#pksig_lamport.Lamport">Lamport (class in pksig_lamport)</a>
+</li>
+        <li>
+    lattice_ibe_abb10
+
+        <ul>
+          <li><a href="charm/schemes/latenc/lattice_ibe_abb10.html#module-lattice_ibe_abb10">module</a>
+</li>
+        </ul></li>
+        <li><a href="charm/schemes/latenc/lattice_ibe_abb10.html#lattice_ibe_abb10.LatticeIBE">LatticeIBE (class in lattice_ibe_abb10)</a>
 </li>
         <li><a href="charm/schemes/abenc/abenc_tbpre_lww14.html#abenc_tbpre_lww14.lcm">lcm() (in module abenc_tbpre_lww14)</a>
 
@@ -2478,7 +2529,13 @@
 </li>
           <li><a href="charm/schemes/abenc/dfa_fe12.html#dfa_fe12.main">(in module dfa_fe12)</a>
 </li>
+          <li><a href="charm/schemes/latenc/dilithium_sig.html#dilithium_sig.main">(in module dilithium_sig)</a>
+</li>
           <li><a href="charm/adapters/kpabenc_adapt_hybrid.html#kpabenc_adapt_hybrid.main">(in module kpabenc_adapt_hybrid)</a>
+</li>
+          <li><a href="charm/schemes/latenc/kyber_kem.html#kyber_kem.main">(in module kyber_kem)</a>
+</li>
+          <li><a href="charm/schemes/latenc/lattice_ibe_abb10.html#lattice_ibe_abb10.main">(in module lattice_ibe_abb10)</a>
 </li>
           <li><a href="charm/schemes/abenc/pk_hve08.html#pk_hve08.main">(in module pk_hve08)</a>
 </li>
@@ -2517,6 +2574,8 @@
           <li><a href="charm/schemes/pksig/pksig_waters05.html#pksig_waters05.main">(in module pksig_waters05)</a>
 </li>
           <li><a href="charm/schemes/pksig/pksig_waters09.html#pksig_waters09.main">(in module pksig_waters09)</a>
+</li>
+          <li><a href="charm/schemes/latenc/rlwe_pke.html#rlwe_pke.main">(in module rlwe_pke)</a>
 </li>
         </ul></li>
         <li><a href="toolbox/FSA.html#FSA.FSA.makeStateTable">makeStateTable() (FSA.FSA method)</a>
@@ -2672,6 +2731,8 @@
 </li>
           <li><a href="charm/schemes/abenc/dfa_fe12.html#module-dfa_fe12">dfa_fe12</a>
 </li>
+          <li><a href="charm/schemes/latenc/dilithium_sig.html#module-dilithium_sig">dilithium_sig</a>
+</li>
           <li><a href="toolbox/eccurve.html#module-eccurve">eccurve</a>
 </li>
           <li><a href="toolbox/ecgroup.html#module-ecgroup">ecgroup</a>
@@ -2707,6 +2768,10 @@
           <li><a href="charm/schemes/joye_scheme.html#module-joye_scheme">joye_scheme</a>
 </li>
           <li><a href="charm/adapters/kpabenc_adapt_hybrid.html#module-kpabenc_adapt_hybrid">kpabenc_adapt_hybrid</a>
+</li>
+          <li><a href="charm/schemes/latenc/kyber_kem.html#module-kyber_kem">kyber_kem</a>
+</li>
+          <li><a href="charm/schemes/latenc/lattice_ibe_abb10.html#module-lattice_ibe_abb10">lattice_ibe_abb10</a>
 </li>
           <li><a href="toolbox/matrixops.html#module-matrixops">matrixops</a>
 </li>
@@ -2829,6 +2894,8 @@
           <li><a href="toolbox/reCompiler.html#module-reCompiler">reCompiler</a>
 </li>
           <li><a href="toolbox/redundancyschemes.html#module-redundancyschemes">redundancyschemes</a>
+</li>
+          <li><a href="charm/schemes/latenc/rlwe_pke.html#module-rlwe_pke">rlwe_pke</a>
 </li>
           <li><a href="test/rsa_alg_test.html#module-rsa_alg_test">rsa_alg_test</a>
 </li>
@@ -3732,10 +3799,10 @@
           <li><a href="toolbox/reCompiler.html#module-reCompiler">module</a>
 </li>
         </ul></li>
-    </ul></td>
-    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="toolbox/reCompiler.html#reCompiler.RECompiler">RECompiler (class in reCompiler)</a>
 </li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="toolbox/threshold_sharing.html#threshold_sharing.ThresholdSharing.reconstruct">reconstruct() (threshold_sharing.ThresholdSharing method)</a>
 </li>
         <li><a href="toolbox/msp.html#msp.MSP.recoverCoefficients">recoverCoefficients() (msp.MSP method)</a>
@@ -3810,6 +3877,15 @@
 </li>
         </ul></li>
         <li><a href="charm/schemes/pre_mg07.html#pre_mg07.PreGA.rkGen">rkGen() (pre_mg07.PreGA method)</a>
+</li>
+        <li>
+    rlwe_pke
+
+        <ul>
+          <li><a href="charm/schemes/latenc/rlwe_pke.html#module-rlwe_pke">module</a>
+</li>
+        </ul></li>
+        <li><a href="charm/schemes/latenc/rlwe_pke.html#rlwe_pke.RLWE_PKE">RLWE_PKE (class in rlwe_pke)</a>
 </li>
         <li><a href="charm/schemes/pkenc/pkenc_rsa.html#pkenc_rsa.RSA">RSA (class in pkenc_rsa)</a>
 </li>
@@ -4032,6 +4108,8 @@
 </li>
           <li><a href="charm/adapters/kpabenc_adapt_hybrid.html#kpabenc_adapt_hybrid.HybridABEnc.setup">(kpabenc_adapt_hybrid.HybridABEnc method)</a>
 </li>
+          <li><a href="charm/schemes/latenc/lattice_ibe_abb10.html#lattice_ibe_abb10.LatticeIBE.setup">(lattice_ibe_abb10.LatticeIBE method)</a>
+</li>
           <li><a href="toolbox/mpc_utils.html#mpc_utils.PedersenCommitment.setup">(mpc_utils.PedersenCommitment method)</a>
 </li>
         </ul></li>
@@ -4237,6 +4315,8 @@
           <li><a href="threshold.html#charm.schemes.threshold.DKLS23.sign">(charm.schemes.threshold.DKLS23 method)</a>
 </li>
           <li><a href="threshold.html#charm.schemes.threshold.GG18.sign">(charm.schemes.threshold.GG18 method)</a>
+</li>
+          <li><a href="charm/schemes/latenc/dilithium_sig.html#dilithium_sig.DilithiumSig.sign">(dilithium_sig.DilithiumSig method)</a>
 </li>
           <li><a href="toolbox/IBSig.html#IBSig.IBSig.sign">(IBSig.IBSig method)</a>
 </li>
@@ -5279,6 +5359,8 @@
           <li><a href="charm/schemes/blindsig_ps16.html#blindsig_ps16.PS_SigSingleMessage.verify">(blindsig_ps16.PS_SigSingleMessage method)</a>
 </li>
           <li><a href="threshold.html#charm.schemes.threshold.GG18.verify">(charm.schemes.threshold.GG18 method)</a>
+</li>
+          <li><a href="charm/schemes/latenc/dilithium_sig.html#dilithium_sig.DilithiumSig.verify">(dilithium_sig.DilithiumSig method)</a>
 </li>
           <li><a href="toolbox/IBSig.html#IBSig.IBSig.verify">(IBSig.IBSig method)</a>
 </li>

@@ -51,6 +51,60 @@ See :doc:`threshold` for detailed documentation, API reference, and usage exampl
     signature = gg18.sign(key_shares[:2], b"message")
     assert gg18.verify(public_key, b"message", signature)
 
+Lattice-Based (Post-Quantum) Schemes
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Charm includes four lattice-based schemes built on the ``charm.core.math.lattice`` C++
+extension and the ``LatticeGroup`` wrapper. The module is opt-in: build it with
+``LAT_MOD=yes`` or ``./configure.sh --enable-lattice`` (requires NTL).
+
+.. warning::
+
+   These are simplified prototypes. They are not interoperable with FIPS 203 / FIPS 204
+   and are not constant-time. Do not use them in production.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 25 40 35
+
+   * - Scheme
+     - Description
+     - Parameter sets
+   * - :doc:`RLWE-PKE <charm/schemes/latenc/rlwe_pke>`
+     - Ring-LWE public key encryption (LPR)
+     - any ``LatticeGroup`` (e.g. ``RLWE-256-7681``)
+   * - :doc:`Kyber KEM <charm/schemes/latenc/kyber_kem>`
+     - Simplified ML-KEM (FIPS 203) key encapsulation
+     - ``KYBER-512``, ``KYBER-768``, ``KYBER-1024``
+   * - :doc:`Dilithium <charm/schemes/latenc/dilithium_sig>`
+     - Simplified ML-DSA (FIPS 204) digital signatures
+     - ``DILITHIUM-2``, ``DILITHIUM-3``, ``DILITHIUM-5``
+   * - :doc:`Lattice IBE <charm/schemes/latenc/lattice_ibe_abb10>`
+     - Simplified ABB10 identity-based encryption
+     - any ``LatticeGroup`` (e.g. ``RLWE-256-7681``)
+
+**Quick Example (Dilithium):**
+
+.. code-block:: python
+
+    from charm.toolbox.latticegroup import LatticeGroup
+    from charm.schemes.latenc.dilithium_sig import DilithiumSig
+
+    group = LatticeGroup('DILITHIUM-2')
+    dsa = DilithiumSig(group, 'DILITHIUM-2')
+    pk, sk = dsa.keygen()
+    sig = dsa.sign(sk, b"message")
+    assert dsa.verify(pk, b"message", sig)
+
+.. toctree::
+   :maxdepth: 1
+   :hidden:
+
+   charm/schemes/latenc/rlwe_pke
+   charm/schemes/latenc/kyber_kem
+   charm/schemes/latenc/dilithium_sig
+   charm/schemes/latenc/lattice_ibe_abb10
+
 Other Schemes
 ^^^^^^^^^^^^^
 
