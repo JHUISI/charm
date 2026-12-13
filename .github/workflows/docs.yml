@@ -1,0 +1,69 @@
+name: Docs
+
+# Builds the Sphinx docs and publishes them to GitHub Pages.
+# Settings -> Pages -> Source must be "GitHub Actions".
+
+on:
+  push:
+    branches:
+      - dev
+    paths:
+      - 'doc/**'
+      - 'charm/**'
+      - 'VERSION'
+      - '.github/workflows/docs.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Only one deployment at a time; let a running deployment finish.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+
+    - name: Install documentation dependencies
+      run: |
+        pip install -r requirements.txt
+        # Sphinx and furo are declared in the [docs] extra of pyproject.toml.
+        python -c "import tomllib; print('\n'.join(tomllib.load(open('pyproject.toml','rb'))['project']['optional-dependencies']['docs']))" > docs-requirements.txt
+        pip install -r docs-requirements.txt
+
+    - name: Regenerate scheme/toolbox/test pages
+      run: python doc/autoschemes.py
+
+    - name: Build HTML
+      run: sphinx-build -b html -q doc/source docs-html
+
+    - name: Configure Pages
+      uses: actions/configure-pages@v6
+
+    - name: Upload Pages artifact
+      uses: actions/upload-pages-artifact@v5
+      with:
+        path: docs-html
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+    - name: Deploy to GitHub Pages
+      id: deployment
+      uses: actions/deploy-pages@v5
