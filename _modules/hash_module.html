@@ -6,7 +6,7 @@
         <link rel="prefetch" href="../_static/charm_logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
-        <title>hash_module - Charm-Crypto v0.62</title>
+        <title>hash_module - Charm-Crypto v0.63</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -167,7 +167,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">Charm-Crypto v0.62</div></a>
+      <a href="../index.html"><div class="brand">Charm-Crypto v0.63</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -371,6 +371,7 @@
 </ul>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../release_notes.html">Release Notes</a><input aria-label="Toggle navigation of Release Notes" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../updates_063.html">Changes in v0.63</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_062.html">Changes in v0.62</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_061.html">Changes in v0.61</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_060.html">Changes in v0.60</a></li>
@@ -447,23 +448,31 @@
 
     
     <span class="c1"># takes two arbitrary strings and hashes to an element of Zr</span>
+    <span class="c1"># Uses length-prefixed encoding to prevent input collision attacks</span>
+    <span class="c1"># (e.g., hash(&quot;ab&quot;, &quot;c&quot;) != hash(&quot;a&quot;, &quot;bc&quot;))</span>
 <div class="viewcode-block" id="Hash.hashToZr">
 <a class="viewcode-back" href="../toolbox/hash_module.html#hash_module.Hash.hashToZr">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">hashToZr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">):</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">):</span>
-            <span class="c1">#print(&quot;Hashing =&gt;&quot;, args)</span>
-            <span class="n">strs</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span>
+            <span class="kn">import</span><span class="w"> </span><span class="nn">struct</span>
+            <span class="n">parts</span> <span class="o">=</span> <span class="p">[]</span>
             <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">args</span><span class="p">:</span>
                 <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="o">==</span> <span class="nb">str</span><span class="p">:</span>
-                    <span class="n">strs</span> <span class="o">+=</span> <span class="nb">str</span><span class="p">(</span><span class="n">base64</span><span class="o">.</span><span class="n">encodebytes</span><span class="p">(</span><span class="nb">bytes</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="s1">&#39;utf8&#39;</span><span class="p">)))</span>
+                    <span class="n">encoded</span> <span class="o">=</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="s1">&#39;utf8&#39;</span><span class="p">)</span>
                 <span class="k">elif</span> <span class="nb">type</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="o">==</span> <span class="nb">bytes</span><span class="p">:</span>
-                    <span class="n">strs</span> <span class="o">+=</span> <span class="nb">str</span><span class="p">(</span><span class="n">base64</span><span class="o">.</span><span class="n">encodebytes</span><span class="p">(</span><span class="n">i</span><span class="p">))</span>
+                    <span class="n">encoded</span> <span class="o">=</span> <span class="n">i</span>
                 <span class="k">elif</span> <span class="nb">type</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="o">==</span> <span class="n">integer</span><span class="p">:</span>
-                    <span class="n">strs</span> <span class="o">+=</span> <span class="nb">str</span><span class="p">(</span><span class="n">base64</span><span class="o">.</span><span class="n">encodebytes</span><span class="p">(</span><span class="n">int2Bytes</span><span class="p">(</span><span class="n">i</span><span class="p">)))</span>
+                    <span class="n">encoded</span> <span class="o">=</span> <span class="n">int2Bytes</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
                 <span class="k">elif</span> <span class="nb">type</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="o">==</span> <span class="n">pc_element</span><span class="p">:</span>
-                    <span class="n">strs</span> <span class="o">+=</span> <span class="nb">str</span><span class="p">(</span><span class="n">base64</span><span class="o">.</span><span class="n">encodebytes</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">group</span><span class="o">.</span><span class="n">serialize</span><span class="p">(</span><span class="n">i</span><span class="p">)))</span>
+                    <span class="n">encoded</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">group</span><span class="o">.</span><span class="n">serialize</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="k">continue</span>
+                <span class="c1"># Length-prefix each input to prevent collision</span>
+                <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">struct</span><span class="o">.</span><span class="n">pack</span><span class="p">(</span><span class="s1">&#39;&gt;I&#39;</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">encoded</span><span class="p">))</span> <span class="o">+</span> <span class="n">encoded</span><span class="p">)</span>
 
-            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">strs</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">combined</span> <span class="o">=</span> <span class="sa">b</span><span class="s1">&#39;&#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span>
+                <span class="n">strs</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">base64</span><span class="o">.</span><span class="n">encodebytes</span><span class="p">(</span><span class="n">combined</span><span class="p">))</span>
                 <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">group</span><span class="o">.</span><span class="n">hash</span><span class="p">(</span><span class="n">strs</span><span class="p">,</span> <span class="n">ZR</span><span class="p">)</span>
             <span class="k">return</span> <span class="kc">None</span></div>
 </div>
@@ -538,7 +547,7 @@
             
             <a href="https://github.com/pradyunsg/furo">Furo</a>
             <div class="last-updated">
-              Last updated on Feb 08, 2026</div>
+              Last updated on Dec 13, 2026</div>
           </div>
           <div class="right-details">
             
@@ -553,7 +562,7 @@
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=fa973c52"></script>
+</div><script src="../_static/documentation_options.js?v=53d74834"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

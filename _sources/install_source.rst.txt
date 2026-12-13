@@ -17,7 +17,7 @@ The following dependencies are required to build Charm:
 +-------------+------------------+----------+------------------------------------------+
 | Dependency  | Version          | Required | Notes                                    |
 +=============+==================+==========+==========================================+
-| Python      | 3.8+             | Yes      | Python 2.x is not supported              |
+| Python      | 3.11+            | Yes      | Python 2.x is not supported              |
 +-------------+------------------+----------+------------------------------------------+
 | GMP         | 5.x+             | Yes      | GNU Multiple Precision Arithmetic Library|
 +-------------+------------------+----------+------------------------------------------+
@@ -34,12 +34,12 @@ The following dependencies are required to build Charm:
 
    Charm supports both pyparsing 2.x and 3.x, but the recommended version depends on your Python version:
 
-   - **Python 3.8**: pyparsing 2.x or 3.x (both work)
-   - **Python 3.9+**: pyparsing 3.x is **recommended** (3.1.0+ for Python 3.12+)
+   - **Python 3.11**: pyparsing 3.x is **recommended**
+   - **Python 3.12+**: pyparsing 3.1.0+ is **required**
 
    pyparsing 2.4.7 (the last 2.x release) only officially supports Python up to 3.8.
    While it may work on newer Python versions, pyparsing 3.x is the officially supported
-   version for Python 3.9 and later.
+   version for Python 3.11 and later.
 
    Charm includes compatibility shims to work with both pyparsing 2.x and 3.x APIs.
 
@@ -427,17 +427,13 @@ Charm supports pyparsing versions ``>=2.1.5,<4.0`` (both 2.x and 3.x series).
 
 **Recommended versions by Python version:**
 
-- **Python 3.8**: pyparsing 2.x or 3.x
-- **Python 3.9-3.11**: pyparsing 3.x recommended
+- **Python 3.11**: pyparsing 3.x recommended
 - **Python 3.12+**: pyparsing 3.1.0+ **required** (3.x with Python 3.12 support)
 
 .. code-block:: bash
 
-    # For Python 3.12+ (recommended for all Python 3.9+)
+    # For Python 3.12+ (recommended for all supported Python versions)
     pip install 'pyparsing>=3.1.0,<4.0'
-
-    # For Python 3.8 (either works)
-    pip install 'pyparsing>=2.1.5,<4.0'
 
 If you have pyparsing 4.x or an incompatible version installed, create a virtual environment:
 
@@ -445,13 +441,13 @@ If you have pyparsing 4.x or an incompatible version installed, create a virtual
 
     python3 -m venv charm-env
     source charm-env/bin/activate
-    pip install 'pyparsing>=3.1.0,<4.0'  # For Python 3.9+
+    pip install 'pyparsing>=3.1.0,<4.0'  # For Python 3.11+
 
 .. note::
 
    pyparsing 2.4.7 (the last 2.x release) only officially supports Python up to 3.8.
    While it may work on newer Python versions, we recommend pyparsing 3.x for
-   Python 3.9 and later to ensure full compatibility.
+   Python 3.11 and later to ensure full compatibility.
 
 PBC build fails with GMP errors
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

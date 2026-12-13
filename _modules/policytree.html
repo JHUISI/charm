@@ -6,7 +6,7 @@
         <link rel="prefetch" href="../_static/charm_logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
-        <title>policytree - Charm-Crypto v0.62</title>
+        <title>policytree - Charm-Crypto v0.63</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -167,7 +167,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">Charm-Crypto v0.62</div></a>
+      <a href="../index.html"><div class="brand">Charm-Crypto v0.63</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -371,6 +371,7 @@
 </ul>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../release_notes.html">Release Notes</a><input aria-label="Toggle navigation of Release Notes" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../updates_063.html">Changes in v0.63</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_062.html">Changes in v0.62</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_061.html">Changes in v0.61</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_060.html">Changes in v0.60</a></li>
@@ -486,6 +487,31 @@
     <span class="k">return</span> <span class="p">[</span><span class="n">t</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">toks</span><span class="p">]</span></div>
 
 
+<div class="viewcode-block" id="validate_policy_shares">
+<a class="viewcode-back" href="../toolbox/policytree.html#policytree.validate_policy_shares">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">validate_policy_shares</span><span class="p">(</span><span class="n">policy</span><span class="p">,</span> <span class="o">*</span><span class="n">components</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Reject policy leaves that do not match the supplied share collections.</span>
+
+<span class="sd">    This is a structural check, NOT authentication: changing only an operator</span>
+<span class="sd">    can preserve every leaf. Raw ABE callers must authenticate their inputs.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">leaves</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">visit</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">node</span><span class="o">.</span><span class="n">getNodeType</span><span class="p">()</span> <span class="o">==</span> <span class="n">OpType</span><span class="o">.</span><span class="n">ATTR</span><span class="p">:</span>
+            <span class="n">leaves</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">getAttributeAndIndex</span><span class="p">())</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">visit</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">getLeft</span><span class="p">())</span>
+            <span class="n">visit</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">getRight</span><span class="p">())</span>
+    <span class="n">visit</span><span class="p">(</span><span class="n">policy</span><span class="p">)</span>
+    <span class="n">expected</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">leaves</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">expected</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">leaves</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Policy contains ambiguous duplicate share labels&quot;</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">shares</span> <span class="ow">in</span> <span class="n">components</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">set</span><span class="p">(</span><span class="n">shares</span><span class="p">)</span> <span class="o">!=</span> <span class="n">expected</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Policy leaves do not match share components&quot;</span><span class="p">)</span></div>
+
+
+
 <div class="viewcode-block" id="PolicyParser">
 <a class="viewcode-back" href="../toolbox/policytree.html#policytree.PolicyParser">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">PolicyParser</span><span class="p">:</span>
@@ -496,9 +522,11 @@
 <div class="viewcode-block" id="PolicyParser.getBNF">
 <a class="viewcode-back" href="../toolbox/policytree.html#policytree.PolicyParser.getBNF">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">getBNF</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-        <span class="c1"># supported operators =&gt; (OR, AND, &lt;</span>
-        <span class="n">OperatorOR</span> <span class="o">=</span> <span class="n">_set_parse_action</span><span class="p">(</span><span class="n">Literal</span><span class="p">(</span><span class="s2">&quot;OR&quot;</span><span class="p">),</span> <span class="n">downcaseTokens</span><span class="p">)</span> <span class="o">|</span> <span class="n">Literal</span><span class="p">(</span><span class="s2">&quot;or&quot;</span><span class="p">)</span>
-        <span class="n">OperatorAND</span> <span class="o">=</span> <span class="n">_set_parse_action</span><span class="p">(</span><span class="n">Literal</span><span class="p">(</span><span class="s2">&quot;AND&quot;</span><span class="p">),</span> <span class="n">downcaseTokens</span><span class="p">)</span> <span class="o">|</span> <span class="n">Literal</span><span class="p">(</span><span class="s2">&quot;and&quot;</span><span class="p">)</span>
+        <span class="n">attribute_chars</span> <span class="o">=</span> <span class="n">alphanums</span> <span class="o">+</span> <span class="s1">&#39;-_./</span><span class="se">\\</span><span class="s1">?!@#$^&amp;*%&#39;</span>
+        <span class="n">keyword_or</span> <span class="o">=</span> <span class="n">CaselessKeyword</span><span class="p">(</span><span class="s2">&quot;or&quot;</span><span class="p">,</span> <span class="n">attribute_chars</span><span class="p">)</span>
+        <span class="n">keyword_and</span> <span class="o">=</span> <span class="n">CaselessKeyword</span><span class="p">(</span><span class="s2">&quot;and&quot;</span><span class="p">,</span> <span class="n">attribute_chars</span><span class="p">)</span>
+        <span class="n">OperatorOR</span> <span class="o">=</span> <span class="n">_set_parse_action</span><span class="p">(</span><span class="n">keyword_or</span><span class="o">.</span><span class="n">copy</span><span class="p">(),</span> <span class="n">downcaseTokens</span><span class="p">)</span>
+        <span class="n">OperatorAND</span> <span class="o">=</span> <span class="n">_set_parse_action</span><span class="p">(</span><span class="n">keyword_and</span><span class="o">.</span><span class="n">copy</span><span class="p">(),</span> <span class="n">downcaseTokens</span><span class="p">)</span>
         <span class="n">Operator</span> <span class="o">=</span> <span class="n">OperatorAND</span> <span class="o">|</span> <span class="n">OperatorOR</span>
         <span class="n">lpar</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">(</span><span class="s2">&quot;(&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">suppress</span><span class="p">()</span>
         <span class="n">rpar</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">(</span><span class="s2">&quot;)&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">suppress</span><span class="p">()</span>
@@ -506,7 +534,10 @@
         <span class="n">BinOperator</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">(</span><span class="s2">&quot;&lt;=&quot;</span><span class="p">)</span> <span class="o">|</span> <span class="n">Literal</span><span class="p">(</span><span class="s2">&quot;&gt;=&quot;</span><span class="p">)</span> <span class="o">|</span> <span class="n">Literal</span><span class="p">(</span><span class="s2">&quot;==&quot;</span><span class="p">)</span> <span class="o">|</span> <span class="n">Word</span><span class="p">(</span><span class="s2">&quot;&lt;&gt;&quot;</span><span class="p">,</span> <span class="nb">max</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 
         <span class="c1"># describes an individual leaf node</span>
-        <span class="n">leafNode</span> <span class="o">=</span> <span class="n">_set_parse_action</span><span class="p">(</span><span class="n">Optional</span><span class="p">(</span><span class="s2">&quot;!&quot;</span><span class="p">)</span> <span class="o">+</span> <span class="n">Word</span><span class="p">(</span><span class="n">alphanums</span><span class="o">+</span><span class="s1">&#39;-_./</span><span class="se">\\</span><span class="s1">?!@#$^&amp;*%&#39;</span><span class="p">),</span> <span class="n">createAttribute</span><span class="p">)</span>
+        <span class="n">leafNode</span> <span class="o">=</span> <span class="n">_set_parse_action</span><span class="p">(</span>
+            <span class="n">Optional</span><span class="p">(</span><span class="s2">&quot;!&quot;</span><span class="p">)</span> <span class="o">+</span> <span class="o">~</span><span class="p">(</span><span class="n">keyword_and</span> <span class="o">|</span> <span class="n">keyword_or</span><span class="p">)</span> <span class="o">+</span> <span class="n">Word</span><span class="p">(</span><span class="n">attribute_chars</span><span class="p">),</span>
+            <span class="n">createAttribute</span><span class="p">,</span>
+        <span class="p">)</span>
         <span class="c1"># describes expressions such as (attr &lt; value)</span>
         <span class="n">leafConditional</span> <span class="o">=</span> <span class="n">_set_parse_action</span><span class="p">(</span><span class="n">Word</span><span class="p">(</span><span class="n">alphanums</span><span class="p">)</span> <span class="o">+</span> <span class="n">BinOperator</span> <span class="o">+</span> <span class="n">Word</span><span class="p">(</span><span class="n">nums</span><span class="p">),</span> <span class="n">parseNumConditional</span><span class="p">)</span>
 
@@ -542,9 +573,9 @@
         <span class="k">del</span> <span class="n">objStack</span><span class="p">[:]</span>
         <span class="c1"># Use parse_string (pyparsing 3.x) or parseString (pyparsing 2.x)</span>
         <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">finalPol</span><span class="p">,</span> <span class="s1">&#39;parse_string&#39;</span><span class="p">):</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">finalPol</span><span class="o">.</span><span class="n">parse_string</span><span class="p">(</span><span class="n">string</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">finalPol</span><span class="o">.</span><span class="n">parse_string</span><span class="p">(</span><span class="n">string</span><span class="p">,</span> <span class="n">parse_all</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">finalPol</span><span class="o">.</span><span class="n">parseString</span><span class="p">(</span><span class="n">string</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">finalPol</span><span class="o">.</span><span class="n">parseString</span><span class="p">(</span><span class="n">string</span><span class="p">,</span> <span class="n">parseAll</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">evalStack</span><span class="p">(</span><span class="n">objStack</span><span class="p">)</span></div>
 
 
@@ -660,7 +691,7 @@
             
             <a href="https://github.com/pradyunsg/furo">Furo</a>
             <div class="last-updated">
-              Last updated on Feb 08, 2026</div>
+              Last updated on Dec 13, 2026</div>
           </div>
           <div class="right-details">
             
@@ -675,7 +706,7 @@
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=fa973c52"></script>
+</div><script src="../_static/documentation_options.js?v=53d74834"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

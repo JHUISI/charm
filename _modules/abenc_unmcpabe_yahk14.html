@@ -6,7 +6,7 @@
         <link rel="prefetch" href="../_static/charm_logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
-        <title>abenc_unmcpabe_yahk14 - Charm-Crypto v0.62</title>
+        <title>abenc_unmcpabe_yahk14 - Charm-Crypto v0.63</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -167,7 +167,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">Charm-Crypto v0.62</div></a>
+      <a href="../index.html"><div class="brand">Charm-Crypto v0.63</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -371,6 +371,7 @@
 </ul>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../release_notes.html">Release Notes</a><input aria-label="Toggle navigation of Release Notes" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../updates_063.html">Changes in v0.63</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_062.html">Changes in v0.62</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_061.html">Changes in v0.61</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_060.html">Changes in v0.60</a></li>
@@ -435,6 +436,10 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">charm.toolbox.pairinggroup</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">charm.toolbox.secretutil</span><span class="w"> </span><span class="kn">import</span> <span class="n">SecretUtil</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">charm.toolbox.policytree</span><span class="w"> </span><span class="kn">import</span> <span class="n">validate_policy_shares</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">charm.toolbox.abeintegrity</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">seal_ciphertext</span><span class="p">,</span> <span class="n">open_ciphertext</span><span class="p">,</span> <span class="n">require_authenticated_ciphertext</span><span class="p">,</span> <span class="n">InvalidCiphertext</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">charm.toolbox.ABEnc</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 
 
@@ -498,7 +503,7 @@
         <span class="n">rDotCumulative</span> <span class="o">=</span> <span class="n">r</span>
         <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">idx</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">S</span><span class="p">,</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">S</span><span class="p">))):</span>
             <span class="n">ri</span> <span class="o">=</span> <span class="n">group</span><span class="o">.</span><span class="n">random</span><span class="p">(</span> <span class="p">)</span>
-            <span class="k">if</span> <span class="n">idx</span> <span class="o">+</span> <span class="mi">1</span> <span class="ow">is</span> <span class="nb">len</span><span class="p">(</span><span class="n">S</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">idx</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">S</span><span class="p">):</span>
                 <span class="n">riDot</span> <span class="o">=</span> <span class="n">rDotCumulative</span>
             <span class="k">else</span><span class="p">:</span>
                 <span class="n">riDot</span> <span class="o">=</span> <span class="n">group</span><span class="o">.</span><span class="n">random</span><span class="p">(</span> <span class="p">)</span>
@@ -518,6 +523,8 @@
 <div class="viewcode-block" id="CPABE_YAHK14.encrypt">
 <a class="viewcode-back" href="../charm/schemes/abenc/abenc_unmcpabe_yahk14.html#abenc_unmcpabe_yahk14.CPABE_YAHK14.encrypt">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">encrypt</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">pp</span><span class="p">,</span> <span class="n">message</span><span class="p">,</span> <span class="n">policy_str</span><span class="p">):</span>
+        <span class="c1"># Encapsulate a random key; authenticate the application message below.</span>
+        <span class="n">_message</span><span class="p">,</span> <span class="n">message</span> <span class="o">=</span> <span class="n">message</span><span class="p">,</span> <span class="n">group</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="n">GT</span><span class="p">)</span>
         <span class="n">s</span> <span class="o">=</span> <span class="n">group</span><span class="o">.</span><span class="n">random</span><span class="p">()</span>
 
         <span class="n">policy</span> <span class="o">=</span> <span class="n">util</span><span class="o">.</span><span class="n">createPolicy</span><span class="p">(</span><span class="n">policy_str</span><span class="p">)</span>
@@ -544,33 +551,39 @@
 
             <span class="c1">#print(&#39;The exponent is &#39;,inti)</span>
 
-        <span class="k">return</span> <span class="p">{</span> <span class="s1">&#39;Policy&#39;</span><span class="p">:</span><span class="n">policy_str</span><span class="p">,</span> <span class="s1">&#39;C0&#39;</span><span class="p">:</span><span class="n">C0</span><span class="p">,</span> <span class="s1">&#39;C1&#39;</span><span class="p">:</span><span class="n">C1</span><span class="p">,</span> <span class="s1">&#39;C_1&#39;</span><span class="p">:</span><span class="n">C_1</span><span class="p">,</span> <span class="s1">&#39;C_2&#39;</span><span class="p">:</span><span class="n">C_2</span><span class="p">,</span> <span class="s1">&#39;C_3&#39;</span><span class="p">:</span><span class="n">C_3</span> <span class="p">}</span></div>
+        <span class="n">_ciphertext</span> <span class="o">=</span> <span class="p">{</span> <span class="s1">&#39;Policy&#39;</span><span class="p">:</span><span class="n">policy_str</span><span class="p">,</span> <span class="s1">&#39;C0&#39;</span><span class="p">:</span><span class="n">C0</span><span class="p">,</span> <span class="s1">&#39;C1&#39;</span><span class="p">:</span><span class="n">C1</span><span class="p">,</span> <span class="s1">&#39;C_1&#39;</span><span class="p">:</span><span class="n">C_1</span><span class="p">,</span> <span class="s1">&#39;C_2&#39;</span><span class="p">:</span><span class="n">C_2</span><span class="p">,</span> <span class="s1">&#39;C_3&#39;</span><span class="p">:</span><span class="n">C_3</span> <span class="p">}</span>
+        <span class="k">return</span> <span class="n">seal_ciphertext</span><span class="p">(</span>
+            <span class="n">group</span><span class="p">,</span> <span class="s1">&#39;YAHK14&#39;</span><span class="p">,</span> <span class="n">message</span><span class="p">,</span> <span class="n">_message</span><span class="p">,</span> <span class="n">_ciphertext</span>
+        <span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="CPABE_YAHK14.decrypt">
 <a class="viewcode-back" href="../charm/schemes/abenc/abenc_unmcpabe_yahk14.html#abenc_unmcpabe_yahk14.CPABE_YAHK14.decrypt">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">decrypt</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">pp</span><span class="p">,</span> <span class="n">sk</span><span class="p">,</span> <span class="n">ct</span><span class="p">):</span>
+        <span class="n">require_authenticated_ciphertext</span><span class="p">(</span><span class="n">ct</span><span class="p">)</span>
         <span class="n">policy</span> <span class="o">=</span> <span class="n">util</span><span class="o">.</span><span class="n">createPolicy</span><span class="p">(</span><span class="n">ct</span><span class="p">[</span><span class="s1">&#39;Policy&#39;</span><span class="p">])</span>
+        <span class="n">validate_policy_shares</span><span class="p">(</span><span class="n">policy</span><span class="p">,</span> <span class="n">ct</span><span class="p">[</span><span class="s1">&#39;C_1&#39;</span><span class="p">],</span> <span class="n">ct</span><span class="p">[</span><span class="s1">&#39;C_2&#39;</span><span class="p">],</span> <span class="n">ct</span><span class="p">[</span><span class="s1">&#39;C_3&#39;</span><span class="p">])</span>
         <span class="n">z</span> <span class="o">=</span> <span class="n">util</span><span class="o">.</span><span class="n">getCoefficients</span><span class="p">(</span><span class="n">policy</span><span class="p">)</span>
 
         <span class="c1"># workaround to let the charm policy parser successfully parse the non-monotonic attributes</span>
         <span class="n">a_list</span> <span class="o">=</span> <span class="n">util</span><span class="o">.</span><span class="n">getAttributeList</span><span class="p">(</span><span class="n">policy</span><span class="p">)</span>
         <span class="n">nS</span> <span class="o">=</span> <span class="n">sk</span><span class="p">[</span><span class="s1">&#39;S&#39;</span><span class="p">][:]</span>
         <span class="k">for</span> <span class="n">att</span> <span class="ow">in</span> <span class="n">a_list</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">att</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="s1">&#39;!&#39;</span> <span class="ow">and</span> <span class="n">att</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">sk</span><span class="p">[</span><span class="s1">&#39;S&#39;</span><span class="p">]:</span>
-                <span class="n">nS</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">att</span><span class="p">)</span>
+            <span class="n">attribute</span> <span class="o">=</span> <span class="n">util</span><span class="o">.</span><span class="n">strip_index</span><span class="p">(</span><span class="n">att</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">attribute</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="s1">&#39;!&#39;</span> <span class="ow">and</span> <span class="n">attribute</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">sk</span><span class="p">[</span><span class="s1">&#39;S&#39;</span><span class="p">]:</span>
+                <span class="n">nS</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">attribute</span><span class="p">)</span>
 
         <span class="n">pruned_list</span> <span class="o">=</span> <span class="n">util</span><span class="o">.</span><span class="n">prune</span><span class="p">(</span><span class="n">policy</span><span class="p">,</span> <span class="n">nS</span><span class="p">)</span>
 
         <span class="k">if</span> <span class="p">(</span><span class="n">pruned_list</span> <span class="o">==</span> <span class="kc">False</span><span class="p">):</span>
-            <span class="k">return</span> <span class="n">group</span><span class="o">.</span><span class="n">init</span><span class="p">(</span><span class="n">GT</span><span class="p">,</span><span class="mi">1</span><span class="p">)</span>
+            <span class="k">return</span> <span class="kc">False</span>
 
         <span class="n">B</span> <span class="o">=</span> <span class="n">pair</span><span class="p">(</span><span class="n">ct</span><span class="p">[</span><span class="s1">&#39;C1&#39;</span><span class="p">],</span> <span class="n">sk</span><span class="p">[</span><span class="s1">&#39;D1&#39;</span><span class="p">])</span>
         <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">pruned_list</span><span class="p">)):</span>
             <span class="n">x</span> <span class="o">=</span> <span class="n">pruned_list</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">getAttribute</span><span class="p">(</span> <span class="p">)</span> <span class="c1">#without the underscore</span>
             <span class="n">y</span> <span class="o">=</span> <span class="n">pruned_list</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">getAttributeAndIndex</span><span class="p">(</span> <span class="p">)</span> <span class="c1">#with the underscore</span>
 
-            <span class="n">a</span> <span class="o">=</span> <span class="n">pair</span><span class="p">(</span> <span class="n">ct</span><span class="p">[</span><span class="s1">&#39;C_1&#39;</span><span class="p">][</span><span class="n">x</span><span class="p">],</span> <span class="n">sk</span><span class="p">[</span><span class="s1">&#39;D2&#39;</span><span class="p">])</span>
+            <span class="n">a</span> <span class="o">=</span> <span class="n">pair</span><span class="p">(</span> <span class="n">ct</span><span class="p">[</span><span class="s1">&#39;C_1&#39;</span><span class="p">][</span><span class="n">y</span><span class="p">],</span> <span class="n">sk</span><span class="p">[</span><span class="s1">&#39;D2&#39;</span><span class="p">])</span>
             <span class="k">if</span> <span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="s1">&#39;!&#39;</span><span class="p">:</span>
                 <span class="n">b</span> <span class="o">=</span> <span class="n">group</span><span class="o">.</span><span class="n">init</span><span class="p">(</span><span class="n">GT</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
                 <span class="n">inti</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">:]))</span>
@@ -579,13 +592,16 @@
                         <span class="n">intj</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">xj</span><span class="p">[</span><span class="mi">1</span><span class="p">:]))</span>
                     <span class="k">else</span><span class="p">:</span>
                         <span class="n">intj</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">xj</span><span class="p">))</span>
-                    <span class="n">b</span> <span class="o">*=</span> <span class="p">(</span> <span class="n">pair</span><span class="p">(</span> <span class="n">ct</span><span class="p">[</span><span class="s1">&#39;C_2&#39;</span><span class="p">][</span><span class="n">x</span><span class="p">],</span> <span class="n">sk</span><span class="p">[</span><span class="s1">&#39;K2Dot&#39;</span><span class="p">][</span><span class="nb">str</span><span class="p">(</span><span class="n">intj</span><span class="p">)])</span> <span class="o">*</span> <span class="n">pair</span><span class="p">(</span> <span class="n">ct</span><span class="p">[</span><span class="s1">&#39;C_3&#39;</span><span class="p">][</span><span class="n">x</span><span class="p">],</span> <span class="n">sk</span><span class="p">[</span><span class="s1">&#39;K1Dot&#39;</span><span class="p">][</span><span class="nb">str</span><span class="p">(</span><span class="n">intj</span><span class="p">)])</span> <span class="p">)</span> <span class="o">**</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="p">(</span><span class="n">inti</span> <span class="o">-</span> <span class="n">intj</span><span class="p">))</span>
+                    <span class="n">b</span> <span class="o">*=</span> <span class="p">(</span> <span class="n">pair</span><span class="p">(</span> <span class="n">ct</span><span class="p">[</span><span class="s1">&#39;C_2&#39;</span><span class="p">][</span><span class="n">y</span><span class="p">],</span> <span class="n">sk</span><span class="p">[</span><span class="s1">&#39;K2Dot&#39;</span><span class="p">][</span><span class="nb">str</span><span class="p">(</span><span class="n">intj</span><span class="p">)])</span> <span class="o">*</span> <span class="n">pair</span><span class="p">(</span> <span class="n">ct</span><span class="p">[</span><span class="s1">&#39;C_3&#39;</span><span class="p">][</span><span class="n">y</span><span class="p">],</span> <span class="n">sk</span><span class="p">[</span><span class="s1">&#39;K1Dot&#39;</span><span class="p">][</span><span class="nb">str</span><span class="p">(</span><span class="n">intj</span><span class="p">)])</span> <span class="p">)</span> <span class="o">**</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="p">(</span><span class="n">inti</span> <span class="o">-</span> <span class="n">intj</span><span class="p">))</span>
             <span class="k">else</span><span class="p">:</span>
-                <span class="n">b</span> <span class="o">=</span> <span class="n">pair</span><span class="p">(</span> <span class="n">ct</span><span class="p">[</span><span class="s1">&#39;C_2&#39;</span><span class="p">][</span><span class="n">x</span><span class="p">],</span> <span class="n">sk</span><span class="p">[</span><span class="s1">&#39;K2&#39;</span><span class="p">][</span><span class="n">x</span><span class="p">])</span> <span class="o">*</span> <span class="n">pair</span><span class="p">(</span> <span class="n">ct</span><span class="p">[</span><span class="s1">&#39;C_3&#39;</span><span class="p">][</span><span class="n">x</span><span class="p">],</span> <span class="n">sk</span><span class="p">[</span><span class="s1">&#39;K1&#39;</span><span class="p">][</span><span class="n">x</span><span class="p">])</span>
+                <span class="n">b</span> <span class="o">=</span> <span class="n">pair</span><span class="p">(</span> <span class="n">ct</span><span class="p">[</span><span class="s1">&#39;C_2&#39;</span><span class="p">][</span><span class="n">y</span><span class="p">],</span> <span class="n">sk</span><span class="p">[</span><span class="s1">&#39;K2&#39;</span><span class="p">][</span><span class="n">x</span><span class="p">])</span> <span class="o">*</span> <span class="n">pair</span><span class="p">(</span> <span class="n">ct</span><span class="p">[</span><span class="s1">&#39;C_3&#39;</span><span class="p">][</span><span class="n">y</span><span class="p">],</span> <span class="n">sk</span><span class="p">[</span><span class="s1">&#39;K1&#39;</span><span class="p">][</span><span class="n">x</span><span class="p">])</span>
             <span class="n">d</span> <span class="o">=</span> <span class="o">-</span> <span class="n">z</span><span class="p">[</span><span class="n">y</span><span class="p">]</span>
             <span class="n">B</span> <span class="o">*=</span> <span class="p">(</span> <span class="n">a</span> <span class="o">*</span> <span class="n">b</span> <span class="p">)</span><span class="o">**</span><span class="n">d</span>
 
-        <span class="k">return</span> <span class="n">ct</span><span class="p">[</span><span class="s1">&#39;C0&#39;</span><span class="p">]</span> <span class="o">/</span> <span class="n">B</span></div>
+        <span class="n">_session_key</span> <span class="o">=</span> <span class="n">ct</span><span class="p">[</span><span class="s1">&#39;C0&#39;</span><span class="p">]</span> <span class="o">/</span> <span class="n">B</span>
+        <span class="k">return</span> <span class="n">open_ciphertext</span><span class="p">(</span>
+            <span class="n">group</span><span class="p">,</span> <span class="s1">&#39;YAHK14&#39;</span><span class="p">,</span> <span class="n">_session_key</span><span class="p">,</span> <span class="n">ct</span>
+        <span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="CPABE_YAHK14.randomMessage">
@@ -647,12 +663,12 @@
     <span class="n">sk</span> <span class="o">=</span> <span class="n">scheme</span><span class="o">.</span><span class="n">keygen</span><span class="p">(</span><span class="n">pp</span><span class="p">,</span> <span class="n">mk</span><span class="p">,</span> <span class="p">{</span><span class="s1">&#39;1&#39;</span><span class="p">,</span> <span class="s1">&#39;2&#39;</span><span class="p">})</span>
     <span class="n">ct</span> <span class="o">=</span> <span class="n">scheme</span><span class="o">.</span><span class="n">encrypt</span><span class="p">(</span><span class="n">pp</span><span class="p">,</span> <span class="n">m</span><span class="p">,</span> <span class="s1">&#39;!1 and 2&#39;</span><span class="p">)</span>
     <span class="n">sk</span><span class="p">[</span><span class="s1">&#39;S&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="s1">&#39;1&#39;</span><span class="p">)</span>
-    <span class="n">res</span> <span class="o">=</span> <span class="n">scheme</span><span class="o">.</span><span class="n">decrypt</span><span class="p">(</span><span class="n">pp</span><span class="p">,</span> <span class="n">sk</span><span class="p">,</span> <span class="n">ct</span><span class="p">)</span>
-
-    <span class="k">if</span> <span class="p">(</span><span class="n">m</span> <span class="o">==</span> <span class="n">res</span><span class="p">)</span> <span class="o">==</span> <span class="kc">False</span><span class="p">:</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">scheme</span><span class="o">.</span><span class="n">decrypt</span><span class="p">(</span><span class="n">pp</span><span class="p">,</span> <span class="n">sk</span><span class="p">,</span> <span class="n">ct</span><span class="p">)</span>
+    <span class="k">except</span> <span class="n">InvalidCiphertext</span><span class="p">:</span>
         <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;PASS: attack failed&quot;</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;FAIL: attack succeeded&quot;</span><span class="p">)</span></div>
+        <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">(</span><span class="s2">&quot;Modified secret-key attributes were not rejected&quot;</span><span class="p">)</span></div>
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">&#39;__main__&#39;</span><span class="p">:</span>
@@ -676,7 +692,7 @@
             
             <a href="https://github.com/pradyunsg/furo">Furo</a>
             <div class="last-updated">
-              Last updated on Feb 08, 2026</div>
+              Last updated on Dec 13, 2026</div>
           </div>
           <div class="right-details">
             
@@ -691,7 +707,7 @@
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=fa973c52"></script>
+</div><script src="../_static/documentation_options.js?v=53d74834"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

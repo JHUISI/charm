@@ -7,7 +7,7 @@
         <link rel="prefetch" href="../_static/charm_logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
-        <title>paddingschemes - Charm-Crypto v0.62</title>
+        <title>paddingschemes - Charm-Crypto v0.63</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -168,7 +168,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">Charm-Crypto v0.62</div></a>
+      <a href="../index.html"><div class="brand">Charm-Crypto v0.63</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -372,6 +372,7 @@
 </ul>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../release_notes.html">Release Notes</a><input aria-label="Toggle navigation of Release Notes" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../updates_063.html">Changes in v0.63</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_062.html">Changes in v0.62</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_061.html">Changes in v0.61</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_060.html">Changes in v0.60</a></li>
@@ -441,7 +442,7 @@
 
 <dl class="py class">
 <dt class="sig sig-object py" id="paddingschemes.OAEPEncryptionPadding">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">paddingschemes.</span></span><span class="sig-name descname"><span class="pre">OAEPEncryptionPadding</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">_hash_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'sha1'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/paddingschemes.html#OAEPEncryptionPadding"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#paddingschemes.OAEPEncryptionPadding" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">paddingschemes.</span></span><span class="sig-name descname"><span class="pre">OAEPEncryptionPadding</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">_hash_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'sha256'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/paddingschemes.html#OAEPEncryptionPadding"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#paddingschemes.OAEPEncryptionPadding" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <dl class="field-list simple">
 <dt class="field-odd">Authors<span class="colon">:</span></dt>
@@ -486,7 +487,7 @@ Implemented according to PKCS#1 v2.1 Section 7 <a class="reference external" hre
 
 <dl class="py class">
 <dt class="sig sig-object py" id="paddingschemes.PSSPadding">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">paddingschemes.</span></span><span class="sig-name descname"><span class="pre">PSSPadding</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">_hash_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'sha1'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/paddingschemes.html#PSSPadding"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#paddingschemes.PSSPadding" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">paddingschemes.</span></span><span class="sig-name descname"><span class="pre">PSSPadding</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">_hash_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'sha256'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/paddingschemes.html#PSSPadding"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#paddingschemes.PSSPadding" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <dl class="field-list simple">
 <dt class="field-odd">Authors<span class="colon">:</span></dt>
@@ -494,7 +495,7 @@ Implemented according to PKCS#1 v2.1 Section 7 <a class="reference external" hre
 </dd>
 </dl>
 <p>PSSSignaturePadding</p>
-<p>Implements the PSS signature padding scheme.  Appropriate for RSA-PSS signing. 
+<p>Implements the PSS signature padding scheme.  Appropriate for RSA-PSS signing.
 Implemented according to section 8 of <a class="reference external" href="ftp://ftp.rsasecurity.com/pub/pkcs/pkcs-1/pkcs-1v2-1.pdf">ftp://ftp.rsasecurity.com/pub/pkcs/pkcs-1/pkcs-1v2-1.pdf</a>.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="paddingschemes.PSSPadding.encode">
@@ -587,7 +588,7 @@ emLen will be set to the minimum allowed length if not explicitly set</p>
             
             <a href="https://github.com/pradyunsg/furo">Furo</a>
             <div class="last-updated">
-              Last updated on Feb 08, 2026</div>
+              Last updated on Dec 13, 2026</div>
           </div>
           <div class="right-details">
             
@@ -642,7 +643,7 @@ emLen will be set to the minimum allowed length if not explicitly set</p>
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=fa973c52"></script>
+</div><script src="../_static/documentation_options.js?v=53d74834"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

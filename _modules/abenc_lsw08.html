@@ -6,7 +6,7 @@
         <link rel="prefetch" href="../_static/charm_logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
-        <title>abenc_lsw08 - Charm-Crypto v0.62</title>
+        <title>abenc_lsw08 - Charm-Crypto v0.63</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -167,7 +167,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">Charm-Crypto v0.62</div></a>
+      <a href="../index.html"><div class="brand">Charm-Crypto v0.63</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -371,6 +371,7 @@
 </ul>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../release_notes.html">Release Notes</a><input aria-label="Toggle navigation of Release Notes" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../updates_063.html">Changes in v0.63</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_062.html">Changes in v0.62</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_061.html">Changes in v0.61</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_060.html">Changes in v0.60</a></li>
@@ -435,6 +436,10 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">charm.toolbox.pairinggroup</span><span class="w"> </span><span class="kn">import</span> <span class="n">PairingGroup</span><span class="p">,</span><span class="n">ZR</span><span class="p">,</span><span class="n">G1</span><span class="p">,</span><span class="n">G2</span><span class="p">,</span><span class="n">GT</span><span class="p">,</span><span class="n">pair</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">charm.toolbox.secretutil</span><span class="w"> </span><span class="kn">import</span> <span class="n">SecretUtil</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">charm.toolbox.policytree</span><span class="w"> </span><span class="kn">import</span> <span class="n">validate_policy_shares</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">charm.toolbox.abeintegrity</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">seal_ciphertext</span><span class="p">,</span> <span class="n">open_ciphertext</span><span class="p">,</span> <span class="n">require_authenticated_ciphertext</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">charm.toolbox.ABEnc</span><span class="w"> </span><span class="kn">import</span> <span class="n">ABEnc</span>
 
 <span class="n">debug</span> <span class="o">=</span> <span class="kc">False</span>
@@ -522,6 +527,8 @@
 <div class="viewcode-block" id="KPabe.encrypt">
 <a class="viewcode-back" href="../charm/schemes/abenc/abenc_lsw08.html#abenc_lsw08.KPabe.encrypt">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">encrypt</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">pk</span><span class="p">,</span> <span class="n">M</span><span class="p">,</span> <span class="n">attr_list</span><span class="p">):</span>   
+        <span class="c1"># Encapsulate a random key; authenticate the application message below.</span>
+        <span class="n">_message</span><span class="p">,</span> <span class="n">M</span> <span class="o">=</span> <span class="n">M</span><span class="p">,</span> <span class="n">group</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="n">GT</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">debug</span><span class="p">:</span> <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;Encryption Algorithm...&#39;</span><span class="p">)</span>    
         <span class="c1"># s will hold secret</span>
         <span class="n">t</span> <span class="o">=</span> <span class="n">group</span><span class="o">.</span><span class="n">init</span><span class="p">(</span><span class="n">ZR</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
@@ -540,13 +547,18 @@
         
         <span class="n">E1</span> <span class="o">=</span> <span class="p">(</span><span class="n">pk</span><span class="p">[</span><span class="s1">&#39;e(gg)_alpha&#39;</span><span class="p">]</span> <span class="o">**</span> <span class="n">s</span><span class="p">)</span> <span class="o">*</span> <span class="n">M</span>
         <span class="n">E2</span> <span class="o">=</span> <span class="n">pk</span><span class="p">[</span><span class="s1">&#39;g_G2&#39;</span><span class="p">]</span> <span class="o">**</span> <span class="n">s</span>
-        <span class="k">return</span> <span class="p">{</span><span class="s1">&#39;E1&#39;</span><span class="p">:</span><span class="n">E1</span><span class="p">,</span> <span class="s1">&#39;E2&#39;</span><span class="p">:</span><span class="n">E2</span><span class="p">,</span> <span class="s1">&#39;E3&#39;</span><span class="p">:</span><span class="n">E3</span><span class="p">,</span> <span class="s1">&#39;attributes&#39;</span><span class="p">:</span><span class="n">attr_list</span> <span class="p">}</span></div>
+        <span class="n">_ciphertext</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;E1&#39;</span><span class="p">:</span><span class="n">E1</span><span class="p">,</span> <span class="s1">&#39;E2&#39;</span><span class="p">:</span><span class="n">E2</span><span class="p">,</span> <span class="s1">&#39;E3&#39;</span><span class="p">:</span><span class="n">E3</span><span class="p">,</span> <span class="s1">&#39;attributes&#39;</span><span class="p">:</span><span class="n">attr_list</span> <span class="p">}</span>
+        <span class="k">return</span> <span class="n">seal_ciphertext</span><span class="p">(</span>
+            <span class="n">group</span><span class="p">,</span> <span class="s1">&#39;LSW08&#39;</span><span class="p">,</span> <span class="n">M</span><span class="p">,</span> <span class="n">_message</span><span class="p">,</span> <span class="n">_ciphertext</span>
+        <span class="p">)</span></div>
 
     
 <div class="viewcode-block" id="KPabe.decrypt">
 <a class="viewcode-back" href="../charm/schemes/abenc/abenc_lsw08.html#abenc_lsw08.KPabe.decrypt">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">decrypt</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">E</span><span class="p">,</span> <span class="n">D</span><span class="p">):</span>
+        <span class="n">require_authenticated_ciphertext</span><span class="p">(</span><span class="n">E</span><span class="p">)</span>
         <span class="n">policy</span> <span class="o">=</span> <span class="n">util</span><span class="o">.</span><span class="n">createPolicy</span><span class="p">(</span><span class="n">D</span><span class="p">[</span><span class="s1">&#39;policy&#39;</span><span class="p">])</span>
+        <span class="n">validate_policy_shares</span><span class="p">(</span><span class="n">policy</span><span class="p">,</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">D</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="o">!=</span> <span class="s1">&#39;policy&#39;</span><span class="p">})</span>
         <span class="n">attrs</span> <span class="o">=</span> <span class="n">util</span><span class="o">.</span><span class="n">prune</span><span class="p">(</span><span class="n">policy</span><span class="p">,</span> <span class="n">E</span><span class="p">[</span><span class="s1">&#39;attributes&#39;</span><span class="p">])</span>
         <span class="k">if</span> <span class="n">attrs</span> <span class="o">==</span> <span class="kc">False</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">False</span>              
@@ -560,7 +572,10 @@
                  <span class="n">Z</span><span class="p">[</span><span class="n">y</span><span class="p">]</span> <span class="o">=</span> <span class="n">pair</span><span class="p">(</span><span class="n">D</span><span class="p">[</span><span class="n">y</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span> <span class="n">E</span><span class="p">[</span><span class="s1">&#39;E2&#39;</span><span class="p">])</span> <span class="o">/</span> <span class="n">pair</span><span class="p">(</span><span class="n">E</span><span class="p">[</span><span class="s1">&#39;E3&#39;</span><span class="p">][</span><span class="n">x</span><span class="p">],</span> <span class="n">D</span><span class="p">[</span><span class="n">y</span><span class="p">][</span><span class="mi">1</span><span class="p">])</span>
                  <span class="n">prodT</span> <span class="o">*=</span> <span class="n">Z</span><span class="p">[</span><span class="n">y</span><span class="p">]</span> <span class="o">**</span> <span class="n">coeff</span><span class="p">[</span><span class="n">y</span><span class="p">]</span> 
        
-        <span class="k">return</span> <span class="n">E</span><span class="p">[</span><span class="s1">&#39;E1&#39;</span><span class="p">]</span> <span class="o">/</span> <span class="n">prodT</span> </div>
+        <span class="n">_session_key</span> <span class="o">=</span> <span class="n">E</span><span class="p">[</span><span class="s1">&#39;E1&#39;</span><span class="p">]</span> <span class="o">/</span> <span class="n">prodT</span>
+        <span class="k">return</span> <span class="n">open_ciphertext</span><span class="p">(</span>
+            <span class="n">group</span><span class="p">,</span> <span class="s1">&#39;LSW08&#39;</span><span class="p">,</span> <span class="n">_session_key</span><span class="p">,</span> <span class="n">E</span>
+        <span class="p">)</span></div>
 </div>
 
 
@@ -609,7 +624,7 @@
             
             <a href="https://github.com/pradyunsg/furo">Furo</a>
             <div class="last-updated">
-              Last updated on Feb 08, 2026</div>
+              Last updated on Dec 13, 2026</div>
           </div>
           <div class="right-details">
             
@@ -624,7 +639,7 @@
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=fa973c52"></script>
+</div><script src="../_static/documentation_options.js?v=53d74834"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

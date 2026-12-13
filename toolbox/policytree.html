@@ -7,7 +7,7 @@
         <link rel="prefetch" href="../_static/charm_logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
-        <title>policytree - Charm-Crypto v0.62</title>
+        <title>policytree - Charm-Crypto v0.63</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -168,7 +168,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">Charm-Crypto v0.62</div></a>
+      <a href="../index.html"><div class="brand">Charm-Crypto v0.63</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -372,6 +372,7 @@
 </ul>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../release_notes.html">Release Notes</a><input aria-label="Toggle navigation of Release Notes" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../updates_063.html">Changes in v0.63</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_062.html">Changes in v0.62</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_061.html">Changes in v0.61</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_060.html">Changes in v0.60</a></li>
@@ -499,6 +500,14 @@ objects.</p>
 <span class="sig-prename descclassname"><span class="pre">policytree.</span></span><span class="sig-name descname"><span class="pre">pushFirst</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">loc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">toks</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/policytree.html#pushFirst"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#policytree.pushFirst" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
+<dl class="py function">
+<dt class="sig sig-object py" id="policytree.validate_policy_shares">
+<span class="sig-prename descclassname"><span class="pre">policytree.</span></span><span class="sig-name descname"><span class="pre">validate_policy_shares</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">policy</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">components</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/policytree.html#validate_policy_shares"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#policytree.validate_policy_shares" title="Link to this definition">¶</a></dt>
+<dd><p>Reject policy leaves that do not match the supplied share collections.</p>
+<p>This is a structural check, NOT authentication: changing only an operator
+can preserve every leaf. Raw ABE callers must authenticate their inputs.</p>
+</dd></dl>
+
 </section>
 
         </article>
@@ -536,7 +545,7 @@ objects.</p>
             
             <a href="https://github.com/pradyunsg/furo">Furo</a>
             <div class="last-updated">
-              Last updated on Feb 08, 2026</div>
+              Last updated on Dec 13, 2026</div>
           </div>
           <div class="right-details">
             
@@ -574,6 +583,7 @@ objects.</p>
 <li><a class="reference internal" href="#policytree.parseNumConditional"><code class="docutils literal notranslate"><span class="pre">parseNumConditional()</span></code></a></li>
 <li><a class="reference internal" href="#policytree.printStuff"><code class="docutils literal notranslate"><span class="pre">printStuff()</span></code></a></li>
 <li><a class="reference internal" href="#policytree.pushFirst"><code class="docutils literal notranslate"><span class="pre">pushFirst()</span></code></a></li>
+<li><a class="reference internal" href="#policytree.validate_policy_shares"><code class="docutils literal notranslate"><span class="pre">validate_policy_shares()</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -585,7 +595,7 @@ objects.</p>
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=fa973c52"></script>
+</div><script src="../_static/documentation_options.js?v=53d74834"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

@@ -6,7 +6,7 @@
         <link rel="prefetch" href="../_static/charm_logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
-        <title>dabe_aw11 - Charm-Crypto v0.62</title>
+        <title>dabe_aw11 - Charm-Crypto v0.63</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -167,7 +167,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">Charm-Crypto v0.62</div></a>
+      <a href="../index.html"><div class="brand">Charm-Crypto v0.63</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -371,6 +371,7 @@
 </ul>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../release_notes.html">Release Notes</a><input aria-label="Toggle navigation of Release Notes" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../updates_063.html">Changes in v0.63</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_062.html">Changes in v0.62</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_061.html">Changes in v0.61</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_060.html">Changes in v0.60</a></li>
@@ -435,6 +436,10 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">charm.toolbox.pairinggroup</span><span class="w"> </span><span class="kn">import</span> <span class="n">PairingGroup</span><span class="p">,</span><span class="n">ZR</span><span class="p">,</span><span class="n">G1</span><span class="p">,</span><span class="n">G2</span><span class="p">,</span><span class="n">GT</span><span class="p">,</span><span class="n">pair</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">charm.toolbox.secretutil</span><span class="w"> </span><span class="kn">import</span> <span class="n">SecretUtil</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">charm.toolbox.policytree</span><span class="w"> </span><span class="kn">import</span> <span class="n">validate_policy_shares</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">charm.toolbox.abeintegrity</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">seal_ciphertext</span><span class="p">,</span> <span class="n">open_ciphertext</span><span class="p">,</span> <span class="n">require_authenticated_ciphertext</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">charm.toolbox.ABEncMultiAuth</span><span class="w"> </span><span class="kn">import</span> <span class="n">ABEncMultiAuth</span>
 
 <span class="n">debug</span> <span class="o">=</span> <span class="kc">False</span>
@@ -543,6 +548,8 @@
         <span class="c1">#pk is a dictionary with all the attributes of all authorities put together.</span>
         <span class="c1">#This is legal because no attribute can be shared by more than one authority</span>
         <span class="c1">#{i: {&#39;e(gg)^alpha_i: , &#39;g^y_i&#39;}</span>
+        <span class="c1"># Encapsulate a random key; authenticate the application message below.</span>
+        <span class="n">_message</span><span class="p">,</span> <span class="n">M</span> <span class="o">=</span> <span class="n">M</span><span class="p">,</span> <span class="n">group</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="n">GT</span><span class="p">)</span>
         <span class="n">s</span> <span class="o">=</span> <span class="n">group</span><span class="o">.</span><span class="n">random</span><span class="p">()</span>
         <span class="n">w</span> <span class="o">=</span> <span class="n">group</span><span class="o">.</span><span class="n">init</span><span class="p">(</span><span class="n">ZR</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
         <span class="n">egg_s</span> <span class="o">=</span> <span class="n">pair</span><span class="p">(</span><span class="n">gp</span><span class="p">[</span><span class="s1">&#39;g&#39;</span><span class="p">],</span><span class="n">gp</span><span class="p">[</span><span class="s1">&#39;g&#39;</span><span class="p">])</span> <span class="o">**</span> <span class="n">s</span>
@@ -565,7 +572,10 @@
             <span class="n">C2</span><span class="p">[</span><span class="n">attr</span><span class="p">]</span> <span class="o">=</span> <span class="n">gp</span><span class="p">[</span><span class="s1">&#39;g&#39;</span><span class="p">]</span> <span class="o">**</span> <span class="n">r_x</span>
             <span class="n">C3</span><span class="p">[</span><span class="n">attr</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">pk</span><span class="p">[</span><span class="n">k_attr</span><span class="p">][</span><span class="s1">&#39;g^y_i&#39;</span><span class="p">]</span> <span class="o">**</span> <span class="n">r_x</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">gp</span><span class="p">[</span><span class="s1">&#39;g&#39;</span><span class="p">]</span> <span class="o">**</span> <span class="n">w_share</span><span class="p">)</span>
             
-        <span class="k">return</span> <span class="p">{</span> <span class="s1">&#39;C0&#39;</span><span class="p">:</span><span class="n">C0</span><span class="p">,</span> <span class="s1">&#39;C1&#39;</span><span class="p">:</span><span class="n">C1</span><span class="p">,</span> <span class="s1">&#39;C2&#39;</span><span class="p">:</span><span class="n">C2</span><span class="p">,</span> <span class="s1">&#39;C3&#39;</span><span class="p">:</span><span class="n">C3</span><span class="p">,</span> <span class="s1">&#39;policy&#39;</span><span class="p">:</span><span class="n">policy_str</span> <span class="p">}</span></div>
+        <span class="n">_ciphertext</span> <span class="o">=</span> <span class="p">{</span> <span class="s1">&#39;C0&#39;</span><span class="p">:</span><span class="n">C0</span><span class="p">,</span> <span class="s1">&#39;C1&#39;</span><span class="p">:</span><span class="n">C1</span><span class="p">,</span> <span class="s1">&#39;C2&#39;</span><span class="p">:</span><span class="n">C2</span><span class="p">,</span> <span class="s1">&#39;C3&#39;</span><span class="p">:</span><span class="n">C3</span><span class="p">,</span> <span class="s1">&#39;policy&#39;</span><span class="p">:</span><span class="n">policy_str</span> <span class="p">}</span>
+        <span class="k">return</span> <span class="n">seal_ciphertext</span><span class="p">(</span>
+            <span class="n">group</span><span class="p">,</span> <span class="s1">&#39;AW11&#39;</span><span class="p">,</span> <span class="n">M</span><span class="p">,</span> <span class="n">_message</span><span class="p">,</span> <span class="n">_ciphertext</span>
+        <span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="Dabe.decrypt">
@@ -574,9 +584,11 @@
 <span class="w">        </span><span class="sd">&#39;&#39;&#39;Decrypt a ciphertext</span>
 <span class="sd">        SK is the user&#39;s private key dictionary {attr: { xxx , xxx }}</span>
 <span class="sd">        &#39;&#39;&#39;</span> 
+        <span class="n">require_authenticated_ciphertext</span><span class="p">(</span><span class="n">ct</span><span class="p">)</span>
         <span class="n">usr_attribs</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">sk</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span>
         <span class="n">usr_attribs</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="s1">&#39;gid&#39;</span><span class="p">)</span>
         <span class="n">policy</span> <span class="o">=</span> <span class="n">util</span><span class="o">.</span><span class="n">createPolicy</span><span class="p">(</span><span class="n">ct</span><span class="p">[</span><span class="s1">&#39;policy&#39;</span><span class="p">])</span>
+        <span class="n">validate_policy_shares</span><span class="p">(</span><span class="n">policy</span><span class="p">,</span> <span class="n">ct</span><span class="p">[</span><span class="s1">&#39;C1&#39;</span><span class="p">],</span> <span class="n">ct</span><span class="p">[</span><span class="s1">&#39;C2&#39;</span><span class="p">],</span> <span class="n">ct</span><span class="p">[</span><span class="s1">&#39;C3&#39;</span><span class="p">])</span>
         <span class="n">pruned</span> <span class="o">=</span> <span class="n">util</span><span class="o">.</span><span class="n">prune</span><span class="p">(</span><span class="n">policy</span><span class="p">,</span> <span class="n">usr_attribs</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">pruned</span> <span class="o">==</span> <span class="kc">False</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">Exception</span><span class="p">(</span><span class="s2">&quot;Don&#39;t have the required attributes for decryption!&quot;</span><span class="p">)</span>        
@@ -593,7 +605,10 @@
    
         <span class="k">if</span><span class="p">(</span><span class="n">debug</span><span class="p">):</span> <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;e(gg)^s: </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">egg_s</span><span class="p">)</span>
 
-        <span class="k">return</span> <span class="n">ct</span><span class="p">[</span><span class="s1">&#39;C0&#39;</span><span class="p">]</span> <span class="o">/</span> <span class="n">egg_s</span></div>
+        <span class="n">_session_key</span> <span class="o">=</span> <span class="n">ct</span><span class="p">[</span><span class="s1">&#39;C0&#39;</span><span class="p">]</span> <span class="o">/</span> <span class="n">egg_s</span>
+        <span class="k">return</span> <span class="n">open_ciphertext</span><span class="p">(</span>
+            <span class="n">group</span><span class="p">,</span> <span class="s1">&#39;AW11&#39;</span><span class="p">,</span> <span class="n">_session_key</span><span class="p">,</span> <span class="n">ct</span>
+        <span class="p">)</span></div>
 </div>
 
 
@@ -654,7 +669,7 @@
             
             <a href="https://github.com/pradyunsg/furo">Furo</a>
             <div class="last-updated">
-              Last updated on Feb 08, 2026</div>
+              Last updated on Dec 13, 2026</div>
           </div>
           <div class="right-details">
             
@@ -669,7 +684,7 @@
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=fa973c52"></script>
+</div><script src="../_static/documentation_options.js?v=53d74834"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

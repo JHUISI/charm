@@ -6,7 +6,7 @@
         <link rel="prefetch" href="../_static/charm_logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
-        <title>abenc_yllc15 - Charm-Crypto v0.62</title>
+        <title>abenc_yllc15 - Charm-Crypto v0.63</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -167,7 +167,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">Charm-Crypto v0.62</div></a>
+      <a href="../index.html"><div class="brand">Charm-Crypto v0.63</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -371,6 +371,7 @@
 </ul>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../release_notes.html">Release Notes</a><input aria-label="Toggle navigation of Release Notes" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../updates_063.html">Changes in v0.63</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_062.html">Changes in v0.62</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_061.html">Changes in v0.61</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_060.html">Changes in v0.60</a></li>
@@ -465,6 +466,8 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">group</span> <span class="o">=</span> <span class="n">group</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">util</span> <span class="o">=</span> <span class="n">SecretUtil</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">group</span><span class="p">)</span>
 
+<div class="viewcode-block" id="YLLC15.setup">
+<a class="viewcode-back" href="../charm/schemes/abenc/abenc_yllc15.html#abenc_yllc15.YLLC15.setup">[docs]</a>
     <span class="nd">@Output</span><span class="p">(</span><span class="n">params_t</span><span class="p">,</span> <span class="n">msk_t</span><span class="p">)</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">setup</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="n">g</span><span class="p">,</span> <span class="n">gp</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">group</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="n">G1</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">group</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="n">G2</span><span class="p">)</span>
@@ -478,8 +481,11 @@
 
         <span class="n">params</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;g&#39;</span><span class="p">:</span> <span class="n">g</span><span class="p">,</span> <span class="s1">&#39;g2&#39;</span><span class="p">:</span> <span class="n">gp</span><span class="p">,</span> <span class="s1">&#39;h&#39;</span><span class="p">:</span> <span class="n">h</span><span class="p">,</span> <span class="s1">&#39;e_gg_alpha&#39;</span><span class="p">:</span> <span class="n">e_gg_alpha</span><span class="p">}</span>
         <span class="n">msk</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;beta&#39;</span><span class="p">:</span> <span class="n">beta</span><span class="p">,</span> <span class="s1">&#39;alpha&#39;</span><span class="p">:</span> <span class="n">alpha</span><span class="p">}</span>
-        <span class="k">return</span> <span class="n">params</span><span class="p">,</span> <span class="n">msk</span>
+        <span class="k">return</span> <span class="n">params</span><span class="p">,</span> <span class="n">msk</span></div>
 
+
+<div class="viewcode-block" id="YLLC15.ukgen">
+<a class="viewcode-back" href="../charm/schemes/abenc/abenc_yllc15.html#abenc_yllc15.YLLC15.ukgen">[docs]</a>
     <span class="nd">@Input</span><span class="p">(</span><span class="n">params_t</span><span class="p">)</span>
     <span class="nd">@Output</span><span class="p">(</span><span class="n">pku_t</span><span class="p">,</span> <span class="n">sku_t</span><span class="p">)</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">ukgen</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">params</span><span class="p">):</span>
@@ -487,8 +493,11 @@
         <span class="n">x</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">group</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="n">ZR</span><span class="p">)</span>
         <span class="n">pku</span> <span class="o">=</span> <span class="n">g2</span> <span class="o">**</span> <span class="n">x</span>
         <span class="n">sku</span> <span class="o">=</span> <span class="n">x</span>
-        <span class="k">return</span> <span class="n">pku</span><span class="p">,</span> <span class="n">sku</span>
+        <span class="k">return</span> <span class="n">pku</span><span class="p">,</span> <span class="n">sku</span></div>
 
+
+<div class="viewcode-block" id="YLLC15.proxy_keygen">
+<a class="viewcode-back" href="../charm/schemes/abenc/abenc_yllc15.html#abenc_yllc15.YLLC15.proxy_keygen">[docs]</a>
     <span class="nd">@Input</span><span class="p">(</span><span class="n">params_t</span><span class="p">,</span> <span class="n">msk_t</span><span class="p">,</span> <span class="n">pku_t</span><span class="p">,</span> <span class="n">pku_t</span><span class="p">,</span> <span class="p">[</span><span class="nb">str</span><span class="p">])</span>
     <span class="c1"># @Output(pxku_t)</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">proxy_keygen</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">params</span><span class="p">,</span> <span class="n">msk</span><span class="p">,</span> <span class="n">pkcs</span><span class="p">,</span> <span class="n">pku</span><span class="p">,</span> <span class="n">attribute_list</span><span class="p">):</span>
@@ -511,8 +520,11 @@
             <span class="n">k_attrs</span><span class="p">[</span><span class="n">attr_caps</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">k_attr1</span><span class="p">,</span> <span class="n">k_attr2</span><span class="p">)</span>
 
         <span class="n">proxy_key_user</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;k&#39;</span><span class="p">:</span> <span class="n">k</span><span class="p">,</span> <span class="s1">&#39;k_prime&#39;</span><span class="p">:</span> <span class="n">k_prime</span><span class="p">,</span> <span class="s1">&#39;k_attrs&#39;</span><span class="p">:</span> <span class="n">k_attrs</span><span class="p">}</span>
-        <span class="k">return</span> <span class="n">proxy_key_user</span>
+        <span class="k">return</span> <span class="n">proxy_key_user</span></div>
 
+
+<div class="viewcode-block" id="YLLC15.encrypt">
+<a class="viewcode-back" href="../charm/schemes/abenc/abenc_yllc15.html#abenc_yllc15.YLLC15.encrypt">[docs]</a>
     <span class="nd">@Input</span><span class="p">(</span><span class="n">params_t</span><span class="p">,</span> <span class="n">GT</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span>
     <span class="c1"># @Output(ct_t)</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">encrypt</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">params</span><span class="p">,</span> <span class="n">msg</span><span class="p">,</span> <span class="n">policy_str</span><span class="p">):</span>
@@ -542,9 +554,12 @@
                       <span class="s1">&#39;C_prime&#39;</span><span class="p">:</span> <span class="n">c_prime</span><span class="p">,</span>
                       <span class="s1">&#39;C_prime_prime&#39;</span><span class="p">:</span> <span class="n">c_prime_prime</span><span class="p">,</span>
                       <span class="s1">&#39;c_attrs&#39;</span><span class="p">:</span> <span class="n">c_attrs</span><span class="p">}</span>
-        <span class="k">return</span> <span class="n">ciphertext</span>
+        <span class="k">return</span> <span class="n">ciphertext</span></div>
+
 
     <span class="c1"># @Input(sku_t, pxku_t, ct_t)</span>
+<div class="viewcode-block" id="YLLC15.proxy_decrypt">
+<a class="viewcode-back" href="../charm/schemes/abenc/abenc_yllc15.html#abenc_yllc15.YLLC15.proxy_decrypt">[docs]</a>
     <span class="nd">@Output</span><span class="p">(</span><span class="n">v_t</span><span class="p">)</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">proxy_decrypt</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">skcs</span><span class="p">,</span> <span class="n">proxy_key_user</span><span class="p">,</span> <span class="n">ciphertext</span><span class="p">):</span>
         <span class="n">policy_root_node</span> <span class="o">=</span> <span class="n">ciphertext</span><span class="p">[</span><span class="s1">&#39;policy_str&#39;</span><span class="p">]</span>
@@ -575,8 +590,11 @@
         <span class="n">intermediate_value</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;C&#39;</span><span class="p">:</span> <span class="n">ciphertext</span><span class="p">[</span><span class="s1">&#39;C&#39;</span><span class="p">],</span>
                               <span class="s1">&#39;e_term&#39;</span><span class="p">:</span> <span class="n">encrypted_element_for_user_pkenc_scheme</span><span class="p">}</span>
 
-        <span class="k">return</span> <span class="n">intermediate_value</span>
+        <span class="k">return</span> <span class="n">intermediate_value</span></div>
 
+
+<div class="viewcode-block" id="YLLC15.decrypt">
+<a class="viewcode-back" href="../charm/schemes/abenc/abenc_yllc15.html#abenc_yllc15.YLLC15.decrypt">[docs]</a>
     <span class="nd">@Input</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="kc">None</span><span class="p">),</span> <span class="n">sku_t</span><span class="p">,</span> <span class="n">v_t</span><span class="p">)</span>
     <span class="nd">@Output</span><span class="p">(</span><span class="n">GT</span><span class="p">)</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">decrypt</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">params</span><span class="p">,</span> <span class="n">sku</span><span class="p">,</span> <span class="n">intermediate_value</span><span class="p">):</span>
@@ -591,6 +609,7 @@
         <span class="n">denominator</span> <span class="o">=</span> <span class="n">e_term</span> <span class="o">**</span> <span class="p">(</span><span class="n">sku</span> <span class="o">**</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
         <span class="n">msg</span> <span class="o">=</span> <span class="n">ciphertext</span> <span class="o">/</span> <span class="n">denominator</span>
         <span class="k">return</span> <span class="n">msg</span></div>
+</div>
 
 </pre></div>
         </article>
@@ -610,7 +629,7 @@
             
             <a href="https://github.com/pradyunsg/furo">Furo</a>
             <div class="last-updated">
-              Last updated on Feb 08, 2026</div>
+              Last updated on Dec 13, 2026</div>
           </div>
           <div class="right-details">
             
@@ -625,7 +644,7 @@
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=fa973c52"></script>
+</div><script src="../_static/documentation_options.js?v=53d74834"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

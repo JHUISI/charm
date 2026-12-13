@@ -7,6 +7,7 @@ documenting new features, improvements, bug fixes, and breaking changes.
 .. toctree::
    :maxdepth: 2
 
+   updates_063
    updates_062
    updates_061
    updates_060

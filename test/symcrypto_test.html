@@ -7,7 +7,7 @@
         <link rel="prefetch" href="../_static/charm_logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
-        <title>symcrypto_test - Charm-Crypto v0.62</title>
+        <title>symcrypto_test - Charm-Crypto v0.63</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -168,7 +168,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">Charm-Crypto v0.62</div></a>
+      <a href="../index.html"><div class="brand">Charm-Crypto v0.63</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -372,6 +372,7 @@
 </ul>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../release_notes.html">Release Notes</a><input aria-label="Toggle navigation of Release Notes" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../updates_063.html">Changes in v0.63</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_062.html">Changes in v0.62</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_061.html">Changes in v0.61</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_060.html">Changes in v0.60</a></li>
@@ -423,6 +424,62 @@
         <article role="main" id="furo-main-content">
           <section id="module-symcrypto_test">
 <span id="symcrypto-test"></span><h1>symcrypto_test<a class="headerlink" href="#module-symcrypto_test" title="Link to this heading">¶</a></h1>
+<dl class="py class">
+<dt class="sig sig-object py" id="symcrypto_test.AESGCMCryptoAbstractionTest">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">symcrypto_test.</span></span><span class="sig-name descname"><span class="pre">AESGCMCryptoAbstractionTest</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">methodName</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'runTest'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/symcrypto_test.html#AESGCMCryptoAbstractionTest"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#symcrypto_test.AESGCMCryptoAbstractionTest" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">TestCase</span></code></p>
+<dl class="py method">
+<dt class="sig sig-object py" id="symcrypto_test.AESGCMCryptoAbstractionTest.test_aes256">
+<span class="sig-name descname"><span class="pre">test_aes256</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/symcrypto_test.html#AESGCMCryptoAbstractionTest.test_aes256"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#symcrypto_test.AESGCMCryptoAbstractionTest.test_aes256" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="symcrypto_test.AESGCMCryptoAbstractionTest.test_associated_data">
+<span class="sig-name descname"><span class="pre">test_associated_data</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/symcrypto_test.html#AESGCMCryptoAbstractionTest.test_associated_data"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#symcrypto_test.AESGCMCryptoAbstractionTest.test_associated_data" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="symcrypto_test.AESGCMCryptoAbstractionTest.test_bad_key_length">
+<span class="sig-name descname"><span class="pre">test_bad_key_length</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/symcrypto_test.html#AESGCMCryptoAbstractionTest.test_bad_key_length"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#symcrypto_test.AESGCMCryptoAbstractionTest.test_bad_key_length" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="symcrypto_test.AESGCMCryptoAbstractionTest.test_empty_message">
+<span class="sig-name descname"><span class="pre">test_empty_message</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/symcrypto_test.html#AESGCMCryptoAbstractionTest.test_empty_message"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#symcrypto_test.AESGCMCryptoAbstractionTest.test_empty_message" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="symcrypto_test.AESGCMCryptoAbstractionTest.test_encrypt_decrypt">
+<span class="sig-name descname"><span class="pre">test_encrypt_decrypt</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/symcrypto_test.html#AESGCMCryptoAbstractionTest.test_encrypt_decrypt"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#symcrypto_test.AESGCMCryptoAbstractionTest.test_encrypt_decrypt" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="symcrypto_test.AESGCMCryptoAbstractionTest.test_encrypt_decrypt_long">
+<span class="sig-name descname"><span class="pre">test_encrypt_decrypt_long</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/symcrypto_test.html#AESGCMCryptoAbstractionTest.test_encrypt_decrypt_long"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#symcrypto_test.AESGCMCryptoAbstractionTest.test_encrypt_decrypt_long" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="symcrypto_test.AESGCMCryptoAbstractionTest.test_separate_instances">
+<span class="sig-name descname"><span class="pre">test_separate_instances</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/symcrypto_test.html#AESGCMCryptoAbstractionTest.test_separate_instances"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#symcrypto_test.AESGCMCryptoAbstractionTest.test_separate_instances" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="symcrypto_test.AESGCMCryptoAbstractionTest.test_string_input">
+<span class="sig-name descname"><span class="pre">test_string_input</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/symcrypto_test.html#AESGCMCryptoAbstractionTest.test_string_input"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#symcrypto_test.AESGCMCryptoAbstractionTest.test_string_input" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="symcrypto_test.AESGCMCryptoAbstractionTest.test_wrong_associated_data_fails">
+<span class="sig-name descname"><span class="pre">test_wrong_associated_data_fails</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/symcrypto_test.html#AESGCMCryptoAbstractionTest.test_wrong_associated_data_fails"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#symcrypto_test.AESGCMCryptoAbstractionTest.test_wrong_associated_data_fails" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="symcrypto_test.AESGCMCryptoAbstractionTest.test_wrong_key_fails">
+<span class="sig-name descname"><span class="pre">test_wrong_key_fails</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/symcrypto_test.html#AESGCMCryptoAbstractionTest.test_wrong_key_fails"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#symcrypto_test.AESGCMCryptoAbstractionTest.test_wrong_key_fails" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
 <dl class="py class">
 <dt class="sig sig-object py" id="symcrypto_test.AuthenticatedCryptoAbstractionTest">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">symcrypto_test.</span></span><span class="sig-name descname"><span class="pre">AuthenticatedCryptoAbstractionTest</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">methodName</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'runTest'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/symcrypto_test.html#AuthenticatedCryptoAbstractionTest"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#symcrypto_test.AuthenticatedCryptoAbstractionTest" title="Link to this definition">¶</a></dt>
@@ -553,7 +610,7 @@
             
             <a href="https://github.com/pradyunsg/furo">Furo</a>
             <div class="last-updated">
-              Last updated on Feb 08, 2026</div>
+              Last updated on Dec 13, 2026</div>
           </div>
           <div class="right-details">
             
@@ -575,6 +632,19 @@
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">symcrypto_test</a><ul>
+<li><a class="reference internal" href="#symcrypto_test.AESGCMCryptoAbstractionTest"><code class="docutils literal notranslate"><span class="pre">AESGCMCryptoAbstractionTest</span></code></a><ul>
+<li><a class="reference internal" href="#symcrypto_test.AESGCMCryptoAbstractionTest.test_aes256"><code class="docutils literal notranslate"><span class="pre">AESGCMCryptoAbstractionTest.test_aes256()</span></code></a></li>
+<li><a class="reference internal" href="#symcrypto_test.AESGCMCryptoAbstractionTest.test_associated_data"><code class="docutils literal notranslate"><span class="pre">AESGCMCryptoAbstractionTest.test_associated_data()</span></code></a></li>
+<li><a class="reference internal" href="#symcrypto_test.AESGCMCryptoAbstractionTest.test_bad_key_length"><code class="docutils literal notranslate"><span class="pre">AESGCMCryptoAbstractionTest.test_bad_key_length()</span></code></a></li>
+<li><a class="reference internal" href="#symcrypto_test.AESGCMCryptoAbstractionTest.test_empty_message"><code class="docutils literal notranslate"><span class="pre">AESGCMCryptoAbstractionTest.test_empty_message()</span></code></a></li>
+<li><a class="reference internal" href="#symcrypto_test.AESGCMCryptoAbstractionTest.test_encrypt_decrypt"><code class="docutils literal notranslate"><span class="pre">AESGCMCryptoAbstractionTest.test_encrypt_decrypt()</span></code></a></li>
+<li><a class="reference internal" href="#symcrypto_test.AESGCMCryptoAbstractionTest.test_encrypt_decrypt_long"><code class="docutils literal notranslate"><span class="pre">AESGCMCryptoAbstractionTest.test_encrypt_decrypt_long()</span></code></a></li>
+<li><a class="reference internal" href="#symcrypto_test.AESGCMCryptoAbstractionTest.test_separate_instances"><code class="docutils literal notranslate"><span class="pre">AESGCMCryptoAbstractionTest.test_separate_instances()</span></code></a></li>
+<li><a class="reference internal" href="#symcrypto_test.AESGCMCryptoAbstractionTest.test_string_input"><code class="docutils literal notranslate"><span class="pre">AESGCMCryptoAbstractionTest.test_string_input()</span></code></a></li>
+<li><a class="reference internal" href="#symcrypto_test.AESGCMCryptoAbstractionTest.test_wrong_associated_data_fails"><code class="docutils literal notranslate"><span class="pre">AESGCMCryptoAbstractionTest.test_wrong_associated_data_fails()</span></code></a></li>
+<li><a class="reference internal" href="#symcrypto_test.AESGCMCryptoAbstractionTest.test_wrong_key_fails"><code class="docutils literal notranslate"><span class="pre">AESGCMCryptoAbstractionTest.test_wrong_key_fails()</span></code></a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#symcrypto_test.AuthenticatedCryptoAbstractionTest"><code class="docutils literal notranslate"><span class="pre">AuthenticatedCryptoAbstractionTest</span></code></a><ul>
 <li><a class="reference internal" href="#symcrypto_test.AuthenticatedCryptoAbstractionTest.MsgTestAESCBCSeperate"><code class="docutils literal notranslate"><span class="pre">AuthenticatedCryptoAbstractionTest.MsgTestAESCBCSeperate()</span></code></a></li>
 <li><a class="reference internal" href="#symcrypto_test.AuthenticatedCryptoAbstractionTest.MsgtestAESCBC"><code class="docutils literal notranslate"><span class="pre">AuthenticatedCryptoAbstractionTest.MsgtestAESCBC()</span></code></a></li>
@@ -610,7 +680,7 @@
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=fa973c52"></script>
+</div><script src="../_static/documentation_options.js?v=53d74834"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

@@ -6,7 +6,7 @@
         <link rel="prefetch" href="../_static/charm_logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
-        <title>symcrypto_test - Charm-Crypto v0.62</title>
+        <title>symcrypto_test - Charm-Crypto v0.63</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -167,7 +167,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">Charm-Crypto v0.62</div></a>
+      <a href="../index.html"><div class="brand">Charm-Crypto v0.63</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -371,6 +371,7 @@
 </ul>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../release_notes.html">Release Notes</a><input aria-label="Toggle navigation of Release Notes" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../updates_063.html">Changes in v0.63</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_062.html">Changes in v0.62</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_061.html">Changes in v0.61</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_060.html">Changes in v0.60</a></li>
@@ -570,6 +571,110 @@
 </div>
 
 
+<span class="k">try</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">charm.toolbox.symcrypto</span><span class="w"> </span><span class="kn">import</span> <span class="n">AESGCMCryptoAbstraction</span>
+    <span class="n">GCM_AVAILABLE</span> <span class="o">=</span> <span class="kc">True</span>
+<span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
+    <span class="n">GCM_AVAILABLE</span> <span class="o">=</span> <span class="kc">False</span>
+
+<div class="viewcode-block" id="AESGCMCryptoAbstractionTest">
+<a class="viewcode-back" href="../test/symcrypto_test.html#symcrypto_test.AESGCMCryptoAbstractionTest">[docs]</a>
+<span class="nd">@unittest</span><span class="o">.</span><span class="n">skipUnless</span><span class="p">(</span><span class="n">GCM_AVAILABLE</span><span class="p">,</span> <span class="s2">&quot;AES-GCM requires &#39;cryptography&#39; package&quot;</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">AESGCMCryptoAbstractionTest</span><span class="p">(</span><span class="n">unittest</span><span class="o">.</span><span class="n">TestCase</span><span class="p">):</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_make_key</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">16</span><span class="p">):</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">hashlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">sha256</span>
+        <span class="k">return</span> <span class="n">sha256</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;test-key&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">digest</span><span class="p">()[:</span><span class="n">size</span><span class="p">]</span>
+
+<div class="viewcode-block" id="AESGCMCryptoAbstractionTest.test_encrypt_decrypt">
+<a class="viewcode-back" href="../test/symcrypto_test.html#symcrypto_test.AESGCMCryptoAbstractionTest.test_encrypt_decrypt">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_encrypt_decrypt</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">cipher</span> <span class="o">=</span> <span class="n">AESGCMCryptoAbstraction</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_make_key</span><span class="p">())</span>
+        <span class="n">ct</span> <span class="o">=</span> <span class="n">cipher</span><span class="o">.</span><span class="n">encrypt</span><span class="p">(</span><span class="sa">b</span><span class="s2">&quot;hello world&quot;</span><span class="p">)</span>
+        <span class="n">pt</span> <span class="o">=</span> <span class="n">cipher</span><span class="o">.</span><span class="n">decrypt</span><span class="p">(</span><span class="n">ct</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="n">pt</span><span class="p">,</span> <span class="sa">b</span><span class="s2">&quot;hello world&quot;</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="AESGCMCryptoAbstractionTest.test_encrypt_decrypt_long">
+<a class="viewcode-back" href="../test/symcrypto_test.html#symcrypto_test.AESGCMCryptoAbstractionTest.test_encrypt_decrypt_long">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_encrypt_decrypt_long</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">cipher</span> <span class="o">=</span> <span class="n">AESGCMCryptoAbstraction</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_make_key</span><span class="p">())</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">&quot;Lots of people working in cryptography have no deep &quot;</span> \
+              <span class="sa">b</span><span class="s2">&quot;concern with real application issues. -- Whitfield Diffie.&quot;</span>
+        <span class="n">ct</span> <span class="o">=</span> <span class="n">cipher</span><span class="o">.</span><span class="n">encrypt</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="n">cipher</span><span class="o">.</span><span class="n">decrypt</span><span class="p">(</span><span class="n">ct</span><span class="p">),</span> <span class="n">msg</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="AESGCMCryptoAbstractionTest.test_string_input">
+<a class="viewcode-back" href="../test/symcrypto_test.html#symcrypto_test.AESGCMCryptoAbstractionTest.test_string_input">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_string_input</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">cipher</span> <span class="o">=</span> <span class="n">AESGCMCryptoAbstraction</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_make_key</span><span class="p">())</span>
+        <span class="n">ct</span> <span class="o">=</span> <span class="n">cipher</span><span class="o">.</span><span class="n">encrypt</span><span class="p">(</span><span class="s2">&quot;unicode string </span><span class="se">\u2603</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="n">cipher</span><span class="o">.</span><span class="n">decrypt</span><span class="p">(</span><span class="n">ct</span><span class="p">),</span> <span class="s2">&quot;unicode string </span><span class="se">\u2603</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s1">&#39;utf-8&#39;</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="AESGCMCryptoAbstractionTest.test_associated_data">
+<a class="viewcode-back" href="../test/symcrypto_test.html#symcrypto_test.AESGCMCryptoAbstractionTest.test_associated_data">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_associated_data</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">cipher</span> <span class="o">=</span> <span class="n">AESGCMCryptoAbstraction</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_make_key</span><span class="p">())</span>
+        <span class="n">ad</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">&quot;authenticated header&quot;</span>
+        <span class="n">ct</span> <span class="o">=</span> <span class="n">cipher</span><span class="o">.</span><span class="n">encrypt</span><span class="p">(</span><span class="sa">b</span><span class="s2">&quot;payload&quot;</span><span class="p">,</span> <span class="n">associatedData</span><span class="o">=</span><span class="n">ad</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="n">cipher</span><span class="o">.</span><span class="n">decrypt</span><span class="p">(</span><span class="n">ct</span><span class="p">,</span> <span class="n">associatedData</span><span class="o">=</span><span class="n">ad</span><span class="p">),</span> <span class="sa">b</span><span class="s2">&quot;payload&quot;</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="AESGCMCryptoAbstractionTest.test_wrong_associated_data_fails">
+<a class="viewcode-back" href="../test/symcrypto_test.html#symcrypto_test.AESGCMCryptoAbstractionTest.test_wrong_associated_data_fails">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_wrong_associated_data_fails</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">cipher</span> <span class="o">=</span> <span class="n">AESGCMCryptoAbstraction</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_make_key</span><span class="p">())</span>
+        <span class="n">ct</span> <span class="o">=</span> <span class="n">cipher</span><span class="o">.</span><span class="n">encrypt</span><span class="p">(</span><span class="sa">b</span><span class="s2">&quot;payload&quot;</span><span class="p">,</span> <span class="n">associatedData</span><span class="o">=</span><span class="sa">b</span><span class="s2">&quot;correct&quot;</span><span class="p">)</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">assertRaises</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">):</span>
+            <span class="n">cipher</span><span class="o">.</span><span class="n">decrypt</span><span class="p">(</span><span class="n">ct</span><span class="p">,</span> <span class="n">associatedData</span><span class="o">=</span><span class="sa">b</span><span class="s2">&quot;wrong&quot;</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="AESGCMCryptoAbstractionTest.test_wrong_key_fails">
+<a class="viewcode-back" href="../test/symcrypto_test.html#symcrypto_test.AESGCMCryptoAbstractionTest.test_wrong_key_fails">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_wrong_key_fails</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">cipher1</span> <span class="o">=</span> <span class="n">AESGCMCryptoAbstraction</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_make_key</span><span class="p">())</span>
+        <span class="n">ct</span> <span class="o">=</span> <span class="n">cipher1</span><span class="o">.</span><span class="n">encrypt</span><span class="p">(</span><span class="sa">b</span><span class="s2">&quot;secret&quot;</span><span class="p">)</span>
+        <span class="n">cipher2</span> <span class="o">=</span> <span class="n">AESGCMCryptoAbstraction</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;</span><span class="se">\x00</span><span class="s1">&#39;</span> <span class="o">*</span> <span class="mi">16</span><span class="p">)</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">assertRaises</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">):</span>
+            <span class="n">cipher2</span><span class="o">.</span><span class="n">decrypt</span><span class="p">(</span><span class="n">ct</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="AESGCMCryptoAbstractionTest.test_separate_instances">
+<a class="viewcode-back" href="../test/symcrypto_test.html#symcrypto_test.AESGCMCryptoAbstractionTest.test_separate_instances">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_separate_instances</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">key</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_make_key</span><span class="p">()</span>
+        <span class="n">ct</span> <span class="o">=</span> <span class="n">AESGCMCryptoAbstraction</span><span class="p">(</span><span class="n">key</span><span class="p">)</span><span class="o">.</span><span class="n">encrypt</span><span class="p">(</span><span class="sa">b</span><span class="s2">&quot;shared key test&quot;</span><span class="p">)</span>
+        <span class="n">pt</span> <span class="o">=</span> <span class="n">AESGCMCryptoAbstraction</span><span class="p">(</span><span class="n">key</span><span class="p">)</span><span class="o">.</span><span class="n">decrypt</span><span class="p">(</span><span class="n">ct</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="n">pt</span><span class="p">,</span> <span class="sa">b</span><span class="s2">&quot;shared key test&quot;</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="AESGCMCryptoAbstractionTest.test_aes256">
+<a class="viewcode-back" href="../test/symcrypto_test.html#symcrypto_test.AESGCMCryptoAbstractionTest.test_aes256">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_aes256</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">key</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_make_key</span><span class="p">(</span><span class="mi">32</span><span class="p">)</span>
+        <span class="n">cipher</span> <span class="o">=</span> <span class="n">AESGCMCryptoAbstraction</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+        <span class="n">ct</span> <span class="o">=</span> <span class="n">cipher</span><span class="o">.</span><span class="n">encrypt</span><span class="p">(</span><span class="sa">b</span><span class="s2">&quot;AES-256-GCM&quot;</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="n">cipher</span><span class="o">.</span><span class="n">decrypt</span><span class="p">(</span><span class="n">ct</span><span class="p">),</span> <span class="sa">b</span><span class="s2">&quot;AES-256-GCM&quot;</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="AESGCMCryptoAbstractionTest.test_bad_key_length">
+<a class="viewcode-back" href="../test/symcrypto_test.html#symcrypto_test.AESGCMCryptoAbstractionTest.test_bad_key_length">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_bad_key_length</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">assertRaises</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">):</span>
+            <span class="n">AESGCMCryptoAbstraction</span><span class="p">(</span><span class="sa">b</span><span class="s2">&quot;short&quot;</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="AESGCMCryptoAbstractionTest.test_empty_message">
+<a class="viewcode-back" href="../test/symcrypto_test.html#symcrypto_test.AESGCMCryptoAbstractionTest.test_empty_message">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_empty_message</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">cipher</span> <span class="o">=</span> <span class="n">AESGCMCryptoAbstraction</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_make_key</span><span class="p">())</span>
+        <span class="n">ct</span> <span class="o">=</span> <span class="n">cipher</span><span class="o">.</span><span class="n">encrypt</span><span class="p">(</span><span class="sa">b</span><span class="s2">&quot;&quot;</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="n">cipher</span><span class="o">.</span><span class="n">decrypt</span><span class="p">(</span><span class="n">ct</span><span class="p">),</span> <span class="sa">b</span><span class="s2">&quot;&quot;</span><span class="p">)</span></div>
+</div>
+
+
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
     <span class="n">unittest</span><span class="o">.</span><span class="n">main</span><span class="p">()</span>
 
@@ -591,7 +696,7 @@
             
             <a href="https://github.com/pradyunsg/furo">Furo</a>
             <div class="last-updated">
-              Last updated on Feb 08, 2026</div>
+              Last updated on Dec 13, 2026</div>
           </div>
           <div class="right-details">
             
@@ -606,7 +711,7 @@
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=fa973c52"></script>
+</div><script src="../_static/documentation_options.js?v=53d74834"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

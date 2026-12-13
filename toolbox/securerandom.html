@@ -7,7 +7,7 @@
         <link rel="prefetch" href="../_static/charm_logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
-        <title>securerandom - Charm-Crypto v0.62</title>
+        <title>securerandom - Charm-Crypto v0.63</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -168,7 +168,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">Charm-Crypto v0.62</div></a>
+      <a href="../index.html"><div class="brand">Charm-Crypto v0.63</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -372,6 +372,7 @@
 </ul>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../release_notes.html">Release Notes</a><input aria-label="Toggle navigation of Release Notes" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../updates_063.html">Changes in v0.63</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_062.html">Changes in v0.62</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_061.html">Changes in v0.61</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_060.html">Changes in v0.60</a></li>
@@ -480,19 +481,22 @@ to acquire a randomnesss generator</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="securerandom.WeakRandom">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">securerandom.</span></span><span class="sig-name descname"><span class="pre">WeakRandom</span></span><a class="reference internal" href="../_modules/securerandom.html#WeakRandom"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#securerandom.WeakRandom" title="Link to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference internal" href="#securerandom.SecureRandom" title="securerandom.SecureRandom"><code class="xref py py-class docutils literal notranslate"><span class="pre">SecureRandom</span></code></a></p>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Weak (non-cryptographic) random number generator for TESTING ONLY.</p>
+<p>WARNING: This class does NOT inherit from SecureRandom to prevent
+accidental substitution in cryptographic code. It uses Python’s
+random module which is NOT cryptographically secure (Mersenne Twister
+is fully predictable after ~624 outputs).</p>
+<p>Do NOT use this in production code.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="securerandom.WeakRandom.addSeed">
 <span class="sig-name descname"><span class="pre">addSeed</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">seed</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/securerandom.html#WeakRandom.addSeed"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#securerandom.WeakRandom.addSeed" title="Link to this definition">¶</a></dt>
-<dd><p>Add randomness to the generator.  
-Always increases entropy</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="securerandom.WeakRandom.getRandomBytes">
 <span class="sig-name descname"><span class="pre">getRandomBytes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">length</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/securerandom.html#WeakRandom.getRandomBytes"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#securerandom.WeakRandom.getRandomBytes" title="Link to this definition">¶</a></dt>
-<dd><p>Returns a random bit string of length bytes</p>
-</dd></dl>
+<dd></dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="securerandom.WeakRandom.myrandom">
@@ -540,7 +544,7 @@ This should <strong>NOT</strong> be used for production code</p>
             
             <a href="https://github.com/pradyunsg/furo">Furo</a>
             <div class="last-updated">
-              Last updated on Feb 08, 2026</div>
+              Last updated on Dec 13, 2026</div>
           </div>
           <div class="right-details">
             
@@ -593,7 +597,7 @@ This should <strong>NOT</strong> be used for production code</p>
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=fa973c52"></script>
+</div><script src="../_static/documentation_options.js?v=53d74834"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

@@ -7,7 +7,7 @@
         <link rel="prefetch" href="_static/charm_logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
-        <title>Platform Install Manual - Charm-Crypto v0.62</title>
+        <title>Platform Install Manual - Charm-Crypto v0.63</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -168,7 +168,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="index.html"><div class="brand">Charm-Crypto v0.62</div></a>
+      <a href="index.html"><div class="brand">Charm-Crypto v0.63</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -372,6 +372,7 @@
 </ul>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="release_notes.html">Release Notes</a><input aria-label="Toggle navigation of Release Notes" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="updates_063.html">Changes in v0.63</a></li>
 <li class="toctree-l2"><a class="reference internal" href="updates_062.html">Changes in v0.62</a></li>
 <li class="toctree-l2"><a class="reference internal" href="updates_061.html">Changes in v0.61</a></li>
 <li class="toctree-l2"><a class="reference internal" href="updates_060.html">Changes in v0.60</a></li>
@@ -441,7 +442,7 @@ and make scripts.</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>Python</p></td>
-<td><p>3.8+</p></td>
+<td><p>3.11+</p></td>
 <td><p>Yes</p></td>
 <td><p>Python 2.x is not supported</p></td>
 </tr>
@@ -478,12 +479,12 @@ and make scripts.</p>
 <p><strong>pyparsing Version Selection</strong></p>
 <p>Charm supports both pyparsing 2.x and 3.x, but the recommended version depends on your Python version:</p>
 <ul class="simple">
-<li><p><strong>Python 3.8</strong>: pyparsing 2.x or 3.x (both work)</p></li>
-<li><p><strong>Python 3.9+</strong>: pyparsing 3.x is <strong>recommended</strong> (3.1.0+ for Python 3.12+)</p></li>
+<li><p><strong>Python 3.11</strong>: pyparsing 3.x is <strong>recommended</strong></p></li>
+<li><p><strong>Python 3.12+</strong>: pyparsing 3.1.0+ is <strong>required</strong></p></li>
 </ul>
 <p>pyparsing 2.4.7 (the last 2.x release) only officially supports Python up to 3.8.
 While it may work on newer Python versions, pyparsing 3.x is the officially supported
-version for Python 3.9 and later.</p>
+version for Python 3.11 and later.</p>
 <p>Charm includes compatibility shims to work with both pyparsing 2.x and 3.x APIs.</p>
 </div>
 <p>Optional dependencies:</p>
@@ -789,28 +790,24 @@ instead of <code class="docutils literal notranslate"><span class="pre">/usr/loc
 <p>Charm supports pyparsing versions <code class="docutils literal notranslate"><span class="pre">&gt;=2.1.5,&lt;4.0</span></code> (both 2.x and 3.x series).</p>
 <p><strong>Recommended versions by Python version:</strong></p>
 <ul class="simple">
-<li><p><strong>Python 3.8</strong>: pyparsing 2.x or 3.x</p></li>
-<li><p><strong>Python 3.9-3.11</strong>: pyparsing 3.x recommended</p></li>
+<li><p><strong>Python 3.11</strong>: pyparsing 3.x recommended</p></li>
 <li><p><strong>Python 3.12+</strong>: pyparsing 3.1.0+ <strong>required</strong> (3.x with Python 3.12 support)</p></li>
 </ul>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># For Python 3.12+ (recommended for all Python 3.9+)</span>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># For Python 3.12+ (recommended for all supported Python versions)</span>
 pip<span class="w"> </span>install<span class="w"> </span><span class="s1">&#39;pyparsing&gt;=3.1.0,&lt;4.0&#39;</span>
-
-<span class="c1"># For Python 3.8 (either works)</span>
-pip<span class="w"> </span>install<span class="w"> </span><span class="s1">&#39;pyparsing&gt;=2.1.5,&lt;4.0&#39;</span>
 </pre></div>
 </div>
 <p>If you have pyparsing 4.x or an incompatible version installed, create a virtual environment:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python3<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>charm-env
 <span class="nb">source</span><span class="w"> </span>charm-env/bin/activate
-pip<span class="w"> </span>install<span class="w"> </span><span class="s1">&#39;pyparsing&gt;=3.1.0,&lt;4.0&#39;</span><span class="w">  </span><span class="c1"># For Python 3.9+</span>
+pip<span class="w"> </span>install<span class="w"> </span><span class="s1">&#39;pyparsing&gt;=3.1.0,&lt;4.0&#39;</span><span class="w">  </span><span class="c1"># For Python 3.11+</span>
 </pre></div>
 </div>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>pyparsing 2.4.7 (the last 2.x release) only officially supports Python up to 3.8.
 While it may work on newer Python versions, we recommend pyparsing 3.x for
-Python 3.9 and later to ensure full compatibility.</p>
+Python 3.11 and later to ensure full compatibility.</p>
 </div>
 </section>
 <section id="pbc-build-fails-with-gmp-errors">
@@ -909,7 +906,7 @@ pytest<span class="w"> </span>-v
             
             <a href="https://github.com/pradyunsg/furo">Furo</a>
             <div class="last-updated">
-              Last updated on Feb 08, 2026</div>
+              Last updated on Dec 13, 2026</div>
           </div>
           <div class="right-details">
             
@@ -970,7 +967,7 @@ pytest<span class="w"> </span>-v
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=fa973c52"></script>
+</div><script src="_static/documentation_options.js?v=53d74834"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>

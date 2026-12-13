@@ -6,7 +6,7 @@
         <link rel="prefetch" href="../_static/charm_logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
-        <title>symcrypto - Charm-Crypto v0.62</title>
+        <title>symcrypto - Charm-Crypto v0.63</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -167,7 +167,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">Charm-Crypto v0.62</div></a>
+      <a href="../index.html"><div class="brand">Charm-Crypto v0.63</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -371,6 +371,7 @@
 </ul>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../release_notes.html">Release Notes</a><input aria-label="Toggle navigation of Release Notes" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../updates_063.html">Changes in v0.63</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_062.html">Changes in v0.62</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_061.html">Changes in v0.61</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_060.html">Changes in v0.60</a></li>
@@ -414,10 +415,29 @@
 <span></span><span class="kn">from</span><span class="w"> </span><span class="nn">charm.toolbox.paddingschemes</span><span class="w"> </span><span class="kn">import</span> <span class="n">PKCS7Padding</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">charm.toolbox.securerandom</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenSSLRand</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">charm.core.crypto.cryptobase</span><span class="w"> </span><span class="kn">import</span> <span class="n">MODE_CBC</span><span class="p">,</span><span class="n">AES</span><span class="p">,</span><span class="n">selectPRP</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">charm.core.crypto.cryptobase</span><span class="w"> </span><span class="kn">import</span> <span class="n">MODE_ECB</span> <span class="k">as</span> <span class="n">_MODE_ECB_RAW</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">hashlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">sha256</span> <span class="k">as</span> <span class="n">sha2</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">hmac</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">base64</span><span class="w"> </span><span class="kn">import</span> <span class="n">b64encode</span><span class="p">,</span> <span class="n">b64decode</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_get_mode_ecb</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return MODE_ECB value with a deprecation warning.</span>
+
+<span class="sd">    ECB mode is insecure: identical plaintext blocks produce identical</span>
+<span class="sd">    ciphertext blocks, revealing patterns. Use MODE_CBC or MODE_CTR instead.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+        <span class="s2">&quot;ECB mode is insecure and should not be used for encryption. &quot;</span>
+        <span class="s2">&quot;Identical plaintext blocks produce identical ciphertext, revealing patterns. &quot;</span>
+        <span class="s2">&quot;Use MODE_CBC or MODE_CTR instead.&quot;</span><span class="p">,</span>
+        <span class="ne">DeprecationWarning</span><span class="p">,</span>
+        <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">_MODE_ECB_RAW</span>
 
 <div class="viewcode-block" id="MessageAuthenticator">
 <a class="viewcode-back" href="../toolbox/symcrypto.html#symcrypto.MessageAuthenticator">[docs]</a>
@@ -504,8 +524,8 @@
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Currently only HMAC_SHA2 is supported as an algorithm&quot;</span><span class="p">)</span>
         <span class="n">expected</span> <span class="o">=</span> <span class="nb">bytes</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mac</span><span class="p">(</span><span class="n">msgAndDigest</span><span class="p">[</span><span class="s1">&#39;msg&#39;</span><span class="p">],</span> <span class="n">associatedData</span><span class="o">=</span><span class="n">associatedData</span><span class="p">)[</span><span class="s1">&#39;digest&#39;</span><span class="p">],</span> <span class="s1">&#39;utf-8&#39;</span><span class="p">)</span>
         <span class="n">received</span> <span class="o">=</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">msgAndDigest</span><span class="p">[</span><span class="s1">&#39;digest&#39;</span><span class="p">],</span> <span class="s1">&#39;utf-8&#39;</span><span class="p">)</span>
-        <span class="c1"># we compare the hash instead of the direct value to avoid a timing attack</span>
-        <span class="k">return</span> <span class="n">sha2</span><span class="p">(</span><span class="n">expected</span><span class="p">)</span><span class="o">.</span><span class="n">digest</span><span class="p">()</span> <span class="o">==</span> <span class="n">sha2</span><span class="p">(</span><span class="n">received</span><span class="p">)</span><span class="o">.</span><span class="n">digest</span><span class="p">()</span></div>
+        <span class="c1"># Use constant-time comparison to prevent timing attacks</span>
+        <span class="k">return</span> <span class="n">hmac</span><span class="o">.</span><span class="n">compare_digest</span><span class="p">(</span><span class="n">expected</span><span class="p">,</span> <span class="n">received</span><span class="p">)</span></div>
 </div>
 
 
@@ -666,10 +686,9 @@
 <span class="sd">        a dictionary composed of the cipher parameters (e.g., algorithm, mode, IV), and the ciphertext. The MAC function uses the whole JSON object/string</span>
 <span class="sd">        to compute the MAC, prepended with the HMAC algorithm + associatedData.</span>
 
-<span class="sd">        The MAC key is computed as sha2(b&#39;Poor Mans Key Extractor&quot; + key).</span>
+<span class="sd">        The MAC key is derived using HMAC-based key separation.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
-        <span class="c1"># warning only valid in the random oracle</span>
-        <span class="n">mac_key</span> <span class="o">=</span> <span class="n">sha2</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;Poor Mans Key Extractor&#39;</span><span class="o">+</span><span class="bp">self</span><span class="o">.</span><span class="n">_key</span><span class="p">)</span><span class="o">.</span><span class="n">digest</span><span class="p">()</span>
+        <span class="n">mac_key</span> <span class="o">=</span> <span class="n">hmac</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_key</span><span class="p">,</span> <span class="sa">b</span><span class="s1">&#39;charm-mac-key-v1&#39;</span><span class="p">,</span> <span class="n">sha2</span><span class="p">)</span><span class="o">.</span><span class="n">digest</span><span class="p">()</span>
         <span class="n">mac</span> <span class="o">=</span> <span class="n">MessageAuthenticator</span><span class="p">(</span><span class="n">mac_key</span><span class="p">)</span>
         <span class="n">enc</span> <span class="o">=</span> <span class="nb">super</span><span class="p">(</span><span class="n">AuthenticatedCryptoAbstraction</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">encrypt</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">mac</span><span class="o">.</span><span class="n">mac</span><span class="p">(</span><span class="n">enc</span><span class="p">,</span> <span class="n">associatedData</span><span class="o">=</span><span class="n">associatedData</span><span class="p">)</span></div>
@@ -706,15 +725,155 @@
 <span class="sd">        a dictionary composed of the cipher parameters (e.g., algorithm, mode, IV), and the ciphertext. The MAC function uses the whole JSON object/string</span>
 <span class="sd">        to compute the MAC, prepended with the HMAC algorithm + associatedData.</span>
 
-<span class="sd">        The MAC key is computed as sha2(b&#39;Poor Mans Key Extractor&quot; + key).</span>
+<span class="sd">        The MAC key is derived using HMAC-based key separation.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
-        <span class="c1"># warning only valid in the random oracle</span>
-        <span class="n">mac_key</span> <span class="o">=</span> <span class="n">sha2</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;Poor Mans Key Extractor&#39;</span><span class="o">+</span><span class="bp">self</span><span class="o">.</span><span class="n">_key</span><span class="p">)</span><span class="o">.</span><span class="n">digest</span><span class="p">()</span>
+        <span class="n">mac_key</span> <span class="o">=</span> <span class="n">hmac</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_key</span><span class="p">,</span> <span class="sa">b</span><span class="s1">&#39;charm-mac-key-v1&#39;</span><span class="p">,</span> <span class="n">sha2</span><span class="p">)</span><span class="o">.</span><span class="n">digest</span><span class="p">()</span>
         <span class="n">mac</span> <span class="o">=</span> <span class="n">MessageAuthenticator</span><span class="p">(</span><span class="n">mac_key</span><span class="p">)</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">mac</span><span class="o">.</span><span class="n">verify</span><span class="p">(</span><span class="n">cipherText</span><span class="p">,</span> <span class="n">associatedData</span><span class="o">=</span><span class="n">associatedData</span><span class="p">):</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Invalid mac. Your data was tampered with or your key is wrong&quot;</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="k">return</span> <span class="nb">super</span><span class="p">(</span><span class="n">AuthenticatedCryptoAbstraction</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">decrypt</span><span class="p">(</span><span class="n">cipherText</span><span class="p">[</span><span class="s1">&#39;msg&#39;</span><span class="p">])</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="AESGCMCryptoAbstraction">
+<a class="viewcode-back" href="../toolbox/symcrypto.html#symcrypto.AESGCMCryptoAbstraction">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">AESGCMCryptoAbstraction</span><span class="p">(</span><span class="nb">object</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Authenticated Encryption using AES-GCM (Galois/Counter Mode).</span>
+
+<span class="sd">    Provides IND-CCA2 secure authenticated encryption with associated data (AEAD)</span>
+<span class="sd">    using AES-GCM via Charm&#39;s native OpenSSL-based C extension. This is the</span>
+<span class="sd">    recommended symmetric encryption abstraction for new code — it replaces the</span>
+<span class="sd">    Encrypt-then-MAC construction in AuthenticatedCryptoAbstraction with a</span>
+<span class="sd">    single-pass AEAD cipher.</span>
+
+<span class="sd">    No external Python dependencies are required; the underlying implementation</span>
+<span class="sd">    uses OpenSSL&#39;s EVP API directly through charm.core.crypto.AES_GCM.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from hashlib import sha256</span>
+<span class="sd">    &gt;&gt;&gt; import charm.toolbox.symcrypto</span>
+<span class="sd">    &gt;&gt;&gt; key = sha256(b&#39;shameful secret key&#39;).digest()[:16]</span>
+<span class="sd">    &gt;&gt;&gt; cipher = charm.toolbox.symcrypto.AESGCMCryptoAbstraction(key)</span>
+<span class="sd">    &gt;&gt;&gt; ciphertext = cipher.encrypt(b&#39;My age is 42.&#39;)</span>
+<span class="sd">    &gt;&gt;&gt; cipher.decrypt(ciphertext)</span>
+<span class="sd">    b&#39;My age is 42.&#39;</span>
+<span class="sd">    &gt;&gt;&gt; ad = b&#39;\\x10\\x11\\x11\\x11&#39;</span>
+<span class="sd">    &gt;&gt;&gt; ct_ad = cipher.encrypt(b&#39;Network PDU.&#39;, associatedData=ad)</span>
+<span class="sd">    &gt;&gt;&gt; cipher.decrypt(ct_ad, associatedData=ad)</span>
+<span class="sd">    b&#39;Network PDU.&#39;</span>
+<span class="sd">    &gt;&gt;&gt; cipher.decrypt(ct_ad, associatedData=b&#39;wrong&#39;)</span>
+<span class="sd">    Traceback (most recent call last):</span>
+<span class="sd">        ...</span>
+<span class="sd">    ValueError: Decryption failed: authentication tag is invalid (data tampered or wrong key)</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="c1"># NIST recommends 96-bit (12-byte) nonces for AES-GCM</span>
+    <span class="n">_NONCE_SIZE</span> <span class="o">=</span> <span class="mi">12</span>
+    <span class="c1"># AES-GCM produces a 128-bit (16-byte) authentication tag</span>
+    <span class="n">_TAG_SIZE</span> <span class="o">=</span> <span class="mi">16</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Create an AES-GCM encryption/decryption object.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        key : bytes</span>
+<span class="sd">            AES key — must be 16 (AES-128), 24 (AES-192), or 32 (AES-256) bytes.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If the key length is not 16, 24, or 32 bytes.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">key</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">24</span><span class="p">,</span> <span class="mi">32</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">&quot;AES-GCM key must be 16, 24, or 32 bytes, got </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">key</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span>
+            <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_key</span> <span class="o">=</span> <span class="n">key</span>
+
+<div class="viewcode-block" id="AESGCMCryptoAbstraction.encrypt">
+<a class="viewcode-back" href="../toolbox/symcrypto.html#symcrypto.AESGCMCryptoAbstraction.encrypt">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">encrypt</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">message</span><span class="p">,</span> <span class="n">associatedData</span><span class="o">=</span><span class="sa">b</span><span class="s1">&#39;&#39;</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Encrypt a message with AES-GCM.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        message : bytes or str</span>
+<span class="sd">            The plaintext to encrypt.</span>
+<span class="sd">        associatedData : bytes or str, optional</span>
+<span class="sd">            Associated data authenticated but not encrypted.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        str</span>
+<span class="sd">            JSON-encoded ciphertext containing nonce, ciphertext+tag, and mode.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">charm.core.crypto.AES_GCM</span><span class="w"> </span><span class="kn">import</span> <span class="n">encrypt</span> <span class="k">as</span> <span class="n">_gcm_encrypt</span>
+
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">message</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+            <span class="n">message</span> <span class="o">=</span> <span class="n">message</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s1">&#39;utf-8&#39;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">associatedData</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+            <span class="n">associatedData</span> <span class="o">=</span> <span class="n">associatedData</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s1">&#39;utf-8&#39;</span><span class="p">)</span>
+
+        <span class="n">nonce</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">urandom</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_NONCE_SIZE</span><span class="p">)</span>
+        <span class="n">ct_and_tag</span> <span class="o">=</span> <span class="n">_gcm_encrypt</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_key</span><span class="p">,</span> <span class="n">message</span><span class="p">,</span> <span class="n">nonce</span><span class="p">,</span>
+                                   <span class="n">aad</span><span class="o">=</span><span class="n">associatedData</span> <span class="ow">or</span> <span class="sa">b</span><span class="s1">&#39;&#39;</span><span class="p">)</span>
+
+        <span class="n">payload</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s1">&#39;ALG&#39;</span><span class="p">:</span> <span class="s1">&#39;AES-GCM&#39;</span><span class="p">,</span>
+            <span class="s1">&#39;Nonce&#39;</span><span class="p">:</span> <span class="n">b64encode</span><span class="p">(</span><span class="n">nonce</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">&#39;utf-8&#39;</span><span class="p">),</span>
+            <span class="s1">&#39;CipherText&#39;</span><span class="p">:</span> <span class="n">b64encode</span><span class="p">(</span><span class="n">ct_and_tag</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">&#39;utf-8&#39;</span><span class="p">),</span>
+        <span class="p">}</span>
+        <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">payload</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="AESGCMCryptoAbstraction.decrypt">
+<a class="viewcode-back" href="../toolbox/symcrypto.html#symcrypto.AESGCMCryptoAbstraction.decrypt">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">decrypt</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cipherText</span><span class="p">,</span> <span class="n">associatedData</span><span class="o">=</span><span class="sa">b</span><span class="s1">&#39;&#39;</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Decrypt and authenticate an AES-GCM ciphertext.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        cipherText : str</span>
+<span class="sd">            JSON-encoded ciphertext from encrypt().</span>
+<span class="sd">        associatedData : bytes or str, optional</span>
+<span class="sd">            Associated data that was provided during encryption.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        bytes</span>
+<span class="sd">            The decrypted plaintext.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If authentication fails (data tampered or wrong key/AD).</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">charm.core.crypto.AES_GCM</span><span class="w"> </span><span class="kn">import</span> <span class="n">decrypt</span> <span class="k">as</span> <span class="n">_gcm_decrypt</span>
+
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">associatedData</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+            <span class="n">associatedData</span> <span class="o">=</span> <span class="n">associatedData</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s1">&#39;utf-8&#39;</span><span class="p">)</span>
+
+        <span class="n">payload</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">cipherText</span><span class="p">)</span>
+        <span class="n">nonce</span> <span class="o">=</span> <span class="n">b64decode</span><span class="p">(</span><span class="n">payload</span><span class="p">[</span><span class="s1">&#39;Nonce&#39;</span><span class="p">])</span>
+        <span class="n">ct_and_tag</span> <span class="o">=</span> <span class="n">b64decode</span><span class="p">(</span><span class="n">payload</span><span class="p">[</span><span class="s1">&#39;CipherText&#39;</span><span class="p">])</span>
+
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">plaintext</span> <span class="o">=</span> <span class="n">_gcm_decrypt</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_key</span><span class="p">,</span> <span class="n">ct_and_tag</span><span class="p">,</span> <span class="n">nonce</span><span class="p">,</span>
+                                      <span class="n">aad</span><span class="o">=</span><span class="n">associatedData</span> <span class="ow">or</span> <span class="sa">b</span><span class="s1">&#39;&#39;</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">&quot;Decryption failed: authentication tag is invalid &quot;</span>
+                <span class="s2">&quot;(data tampered or wrong key)&quot;</span>
+            <span class="p">)</span>
+        <span class="k">return</span> <span class="n">plaintext</span></div>
 </div>
 
 </pre></div>
@@ -735,7 +894,7 @@
             
             <a href="https://github.com/pradyunsg/furo">Furo</a>
             <div class="last-updated">
-              Last updated on Feb 08, 2026</div>
+              Last updated on Dec 13, 2026</div>
           </div>
           <div class="right-details">
             
@@ -750,7 +909,7 @@
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=fa973c52"></script>
+</div><script src="../_static/documentation_options.js?v=53d74834"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

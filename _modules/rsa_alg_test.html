@@ -6,7 +6,7 @@
         <link rel="prefetch" href="../_static/charm_logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
-        <title>rsa_alg_test - Charm-Crypto v0.62</title>
+        <title>rsa_alg_test - Charm-Crypto v0.63</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -167,7 +167,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">Charm-Crypto v0.62</div></a>
+      <a href="../index.html"><div class="brand">Charm-Crypto v0.63</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -371,6 +371,7 @@
 </ul>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../release_notes.html">Release Notes</a><input aria-label="Toggle navigation of Release Notes" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../updates_063.html">Changes in v0.63</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_062.html">Changes in v0.62</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_061.html">Changes in v0.61</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_060.html">Changes in v0.60</a></li>
@@ -418,8 +419,10 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">binascii</span><span class="w"> </span><span class="kn">import</span> <span class="n">a2b_hex</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">charm.schemes.pkenc.pkenc_rsa</span><span class="w"> </span><span class="kn">import</span> <span class="n">RSA_Enc</span><span class="p">,</span> <span class="n">RSA_Sig</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">charm.toolbox.conversion</span><span class="w"> </span><span class="kn">import</span> <span class="n">Conversion</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">charm.toolbox.paddingschemes</span><span class="w"> </span><span class="kn">import</span> <span class="n">OAEPEncryptionPadding</span><span class="p">,</span> <span class="n">PSSPadding</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">charm.toolbox.securerandom</span><span class="w"> </span><span class="kn">import</span> <span class="n">WeakRandom</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">unittest</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">random</span><span class="w"> </span><span class="kn">import</span> <span class="n">Random</span>
 
 <span class="n">debug</span> <span class="o">=</span> <span class="kc">False</span>
@@ -570,10 +573,13 @@
 <span class="s1">        da 95 36 ad 87 00 c8 4f c9 13 0a de a7 4e 55 8d </span><span class="se">\</span>
 <span class="s1">        51 a7 4d df 85 d8 b5 0d e9 68 38 d6 06 3e 09 55 &#39;</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">&#39; &#39;</span><span class="p">,</span><span class="s1">&#39;&#39;</span><span class="p">),</span><span class="s1">&#39;utf-8&#39;</span><span class="p">))</span>
         
-        <span class="n">rsa</span> <span class="o">=</span> <span class="n">RSA_Enc</span><span class="p">()</span>
+        <span class="c1"># Test vector uses SHA-1; explicitly pass sha1 OAEP for vector compatibility</span>
+        <span class="k">with</span> <span class="n">warnings</span><span class="o">.</span><span class="n">catch_warnings</span><span class="p">():</span>
+            <span class="n">warnings</span><span class="o">.</span><span class="n">simplefilter</span><span class="p">(</span><span class="s2">&quot;ignore&quot;</span><span class="p">,</span> <span class="ne">DeprecationWarning</span><span class="p">)</span>
+            <span class="n">rsa</span> <span class="o">=</span> <span class="n">RSA_Enc</span><span class="p">(</span><span class="n">padding</span><span class="o">=</span><span class="n">OAEPEncryptionPadding</span><span class="p">(</span><span class="s1">&#39;sha1&#39;</span><span class="p">))</span>
         <span class="n">pk</span> <span class="o">=</span> <span class="p">{</span> <span class="s1">&#39;N&#39;</span><span class="p">:</span><span class="n">n</span><span class="p">,</span> <span class="s1">&#39;e&#39;</span><span class="p">:</span><span class="n">e</span> <span class="p">}</span>
         <span class="n">sk</span> <span class="o">=</span> <span class="p">{</span> <span class="s1">&#39;phi_N&#39;</span><span class="p">:</span><span class="n">phi_N</span><span class="p">,</span> <span class="s1">&#39;d&#39;</span><span class="p">:</span><span class="n">d</span> <span class="p">,</span> <span class="s1">&#39;N&#39;</span><span class="p">:</span> <span class="n">n</span><span class="p">}</span>
-        
+
         <span class="n">c</span> <span class="o">=</span> <span class="n">rsa</span><span class="o">.</span><span class="n">encrypt</span><span class="p">(</span><span class="n">pk</span><span class="p">,</span> <span class="n">M</span><span class="p">,</span> <span class="n">seed</span><span class="p">)</span>
         <span class="n">C</span> <span class="o">=</span> <span class="n">Conversion</span><span class="o">.</span><span class="n">IP2OS</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
         
@@ -756,7 +762,10 @@
             <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;EM       = maskedDB || H || 0xbc&quot;</span><span class="p">,</span> <span class="n">EM</span><span class="p">)</span>
             <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;S        = RSA decryption of EM&quot;</span><span class="p">,</span> <span class="n">S</span><span class="p">)</span>
         
-        <span class="n">rsa</span> <span class="o">=</span> <span class="n">RSA_Sig</span><span class="p">()</span>
+        <span class="c1"># Test vector uses SHA-1; explicitly pass sha1 PSS for vector compatibility</span>
+        <span class="k">with</span> <span class="n">warnings</span><span class="o">.</span><span class="n">catch_warnings</span><span class="p">():</span>
+            <span class="n">warnings</span><span class="o">.</span><span class="n">simplefilter</span><span class="p">(</span><span class="s2">&quot;ignore&quot;</span><span class="p">,</span> <span class="ne">DeprecationWarning</span><span class="p">)</span>
+            <span class="n">rsa</span> <span class="o">=</span> <span class="n">RSA_Sig</span><span class="p">(</span><span class="n">padding</span><span class="o">=</span><span class="n">PSSPadding</span><span class="p">(</span><span class="s1">&#39;sha1&#39;</span><span class="p">))</span>
         <span class="n">sk</span> <span class="o">=</span> <span class="p">{</span> <span class="s1">&#39;phi_N&#39;</span><span class="p">:</span><span class="n">phi_N</span><span class="p">,</span> <span class="s1">&#39;d&#39;</span><span class="p">:</span><span class="n">d</span> <span class="p">,</span> <span class="s1">&#39;N&#39;</span><span class="p">:</span> <span class="n">n</span><span class="p">}</span>
         <span class="n">sig</span> <span class="o">=</span> <span class="n">rsa</span><span class="o">.</span><span class="n">sign</span><span class="p">(</span><span class="n">sk</span><span class="p">,</span> <span class="n">m</span><span class="p">,</span> <span class="n">salt</span><span class="p">)</span>
         <span class="k">assert</span> <span class="n">S</span> <span class="o">==</span> <span class="n">sig</span></div>
@@ -784,7 +793,7 @@
             
             <a href="https://github.com/pradyunsg/furo">Furo</a>
             <div class="last-updated">
-              Last updated on Feb 08, 2026</div>
+              Last updated on Dec 13, 2026</div>
           </div>
           <div class="right-details">
             
@@ -799,7 +808,7 @@
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=fa973c52"></script>
+</div><script src="../_static/documentation_options.js?v=53d74834"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

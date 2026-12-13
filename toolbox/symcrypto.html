@@ -7,7 +7,7 @@
         <link rel="prefetch" href="../_static/charm_logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
-        <title>symcrypto - Symmetric Cryptography - Charm-Crypto v0.62</title>
+        <title>symcrypto - Symmetric Cryptography - Charm-Crypto v0.63</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -168,7 +168,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">Charm-Crypto v0.62</div></a>
+      <a href="../index.html"><div class="brand">Charm-Crypto v0.63</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -372,6 +372,7 @@
 </ul>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../release_notes.html">Release Notes</a><input aria-label="Toggle navigation of Release Notes" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../updates_063.html">Changes in v0.63</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_062.html">Changes in v0.62</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_061.html">Changes in v0.61</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_060.html">Changes in v0.60</a></li>
@@ -602,13 +603,98 @@ but integrity is required.</p>
 <section id="module-symcrypto">
 <span id="api-reference"></span><h2>API Reference<a class="headerlink" href="#module-symcrypto" title="Link to this heading">¶</a></h2>
 <dl class="py class">
+<dt class="sig sig-object py" id="symcrypto.AESGCMCryptoAbstraction">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">symcrypto.</span></span><span class="sig-name descname"><span class="pre">AESGCMCryptoAbstraction</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/symcrypto.html#AESGCMCryptoAbstraction"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#symcrypto.AESGCMCryptoAbstraction" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Authenticated Encryption using AES-GCM (Galois/Counter Mode).</p>
+<p>Provides IND-CCA2 secure authenticated encryption with associated data (AEAD)
+using AES-GCM via Charm’s native OpenSSL-based C extension. This is the
+recommended symmetric encryption abstraction for new code — it replaces the
+Encrypt-then-MAC construction in AuthenticatedCryptoAbstraction with a
+single-pass AEAD cipher.</p>
+<p>No external Python dependencies are required; the underlying implementation
+uses OpenSSL’s EVP API directly through charm.core.crypto.AES_GCM.</p>
+<section id="examples">
+<h3>Examples<a class="headerlink" href="#examples" title="Link to this heading">¶</a></h3>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">hashlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">sha256</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">charm.toolbox.symcrypto</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">key</span> <span class="o">=</span> <span class="n">sha256</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;shameful secret key&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">digest</span><span class="p">()[:</span><span class="mi">16</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">cipher</span> <span class="o">=</span> <span class="n">charm</span><span class="o">.</span><span class="n">toolbox</span><span class="o">.</span><span class="n">symcrypto</span><span class="o">.</span><span class="n">AESGCMCryptoAbstraction</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ciphertext</span> <span class="o">=</span> <span class="n">cipher</span><span class="o">.</span><span class="n">encrypt</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;My age is 42.&#39;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">cipher</span><span class="o">.</span><span class="n">decrypt</span><span class="p">(</span><span class="n">ciphertext</span><span class="p">)</span>
+<span class="go">b&#39;My age is 42.&#39;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ad</span> <span class="o">=</span> <span class="sa">b</span><span class="s1">&#39;</span><span class="se">\x10\x11\x11\x11</span><span class="s1">&#39;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ct_ad</span> <span class="o">=</span> <span class="n">cipher</span><span class="o">.</span><span class="n">encrypt</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;Network PDU.&#39;</span><span class="p">,</span> <span class="n">associatedData</span><span class="o">=</span><span class="n">ad</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">cipher</span><span class="o">.</span><span class="n">decrypt</span><span class="p">(</span><span class="n">ct_ad</span><span class="p">,</span> <span class="n">associatedData</span><span class="o">=</span><span class="n">ad</span><span class="p">)</span>
+<span class="go">b&#39;Network PDU.&#39;</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">cipher</span><span class="o">.</span><span class="n">decrypt</span><span class="p">(</span><span class="n">ct_ad</span><span class="p">,</span> <span class="n">associatedData</span><span class="o">=</span><span class="sa">b</span><span class="s1">&#39;wrong&#39;</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="w">    </span><span class="o">...</span>
+<span class="gr">ValueError</span>: <span class="n">Decryption failed: authentication tag is invalid (data tampered or wrong key)</span>
+</pre></div>
+</div>
+<dl class="py method">
+<dt class="sig sig-object py" id="symcrypto.AESGCMCryptoAbstraction.decrypt">
+<span class="sig-name descname"><span class="pre">decrypt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cipherText</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">associatedData</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">b''</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/symcrypto.html#AESGCMCryptoAbstraction.decrypt"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#symcrypto.AESGCMCryptoAbstraction.decrypt" title="Link to this definition">¶</a></dt>
+<dd><p>Decrypt and authenticate an AES-GCM ciphertext.</p>
+<section id="parameters">
+<h4>Parameters<a class="headerlink" href="#parameters" title="Link to this heading">¶</a></h4>
+<dl class="simple">
+<dt>cipherText<span class="classifier">str</span></dt><dd><p>JSON-encoded ciphertext from encrypt().</p>
+</dd>
+<dt>associatedData<span class="classifier">bytes or str, optional</span></dt><dd><p>Associated data that was provided during encryption.</p>
+</dd>
+</dl>
+</section>
+<section id="returns">
+<h4>Returns<a class="headerlink" href="#returns" title="Link to this heading">¶</a></h4>
+<dl class="simple">
+<dt>bytes</dt><dd><p>The decrypted plaintext.</p>
+</dd>
+</dl>
+</section>
+<section id="raises">
+<h4>Raises<a class="headerlink" href="#raises" title="Link to this heading">¶</a></h4>
+<dl class="simple">
+<dt>ValueError</dt><dd><p>If authentication fails (data tampered or wrong key/AD).</p>
+</dd>
+</dl>
+</section>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="symcrypto.AESGCMCryptoAbstraction.encrypt">
+<span class="sig-name descname"><span class="pre">encrypt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">associatedData</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">b''</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/symcrypto.html#AESGCMCryptoAbstraction.encrypt"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#symcrypto.AESGCMCryptoAbstraction.encrypt" title="Link to this definition">¶</a></dt>
+<dd><p>Encrypt a message with AES-GCM.</p>
+<section id="id1">
+<h4>Parameters<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h4>
+<dl class="simple">
+<dt>message<span class="classifier">bytes or str</span></dt><dd><p>The plaintext to encrypt.</p>
+</dd>
+<dt>associatedData<span class="classifier">bytes or str, optional</span></dt><dd><p>Associated data authenticated but not encrypted.</p>
+</dd>
+</dl>
+</section>
+<section id="id2">
+<h4>Returns<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h4>
+<dl class="simple">
+<dt>str</dt><dd><p>JSON-encoded ciphertext containing nonce, ciphertext+tag, and mode.</p>
+</dd>
+</dl>
+</section>
+</dd></dl>
+
+</section>
+</dd></dl>
+
+<dl class="py class">
 <dt class="sig sig-object py" id="symcrypto.AuthenticatedCryptoAbstraction">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">symcrypto.</span></span><span class="sig-name descname"><span class="pre">AuthenticatedCryptoAbstraction</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alg</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">charm.core.crypto.cryptobase.AES</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">charm.core.crypto.cryptobase.MODE_CBC</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/symcrypto.html#AuthenticatedCryptoAbstraction"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#symcrypto.AuthenticatedCryptoAbstraction" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#symcrypto.SymmetricCryptoAbstraction" title="symcrypto.SymmetricCryptoAbstraction"><code class="xref py py-class docutils literal notranslate"><span class="pre">SymmetricCryptoAbstraction</span></code></a></p>
 <p>Implements Authenticated Encryption with Associated Data (AEAD) abstraction. The associated data is optional, and this version is backwards compatible
 with the same class without the associated data option.</p>
-<section id="examples">
-<h3>Examples<a class="headerlink" href="#examples" title="Link to this heading">¶</a></h3>
+<section id="id3">
+<h3>Examples<a class="headerlink" href="#id3" title="Link to this heading">¶</a></h3>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">hashlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">sha256</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">charm.toolbox.symcrypto</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">key</span> <span class="o">=</span> <span class="n">sha256</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;shameful secret key&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">digest</span><span class="p">()</span>
@@ -644,8 +730,8 @@ with the same class without the associated data option.</p>
 <dd><p>Decrypts a ciphertext in AEAD mode (Authenticated Encryption with Associated Data) using the superclass symmetric encryption parameters.
 The MAC is computed with both the ciphertext and associated data (and other cryptosystem parameters), but the associated data is not encrypted, nor
 available within the ciphertext structure.</p>
-<section id="parameters">
-<h4>Parameters<a class="headerlink" href="#parameters" title="Link to this heading">¶</a></h4>
+<section id="id4">
+<h4>Parameters<a class="headerlink" href="#id4" title="Link to this heading">¶</a></h4>
 <dl class="simple">
 <dt>ciphertext<span class="classifier">str or byte str</span></dt><dd><p>The message to be decrypted.</p>
 </dd>
@@ -653,15 +739,15 @@ available within the ciphertext structure.</p>
 </dd>
 </dl>
 </section>
-<section id="returns">
-<h4>Returns<a class="headerlink" href="#returns" title="Link to this heading">¶</a></h4>
+<section id="id5">
+<h4>Returns<a class="headerlink" href="#id5" title="Link to this heading">¶</a></h4>
 <dl class="simple">
 <dt>byte str</dt><dd><p>The decrypted plaintext, if the ciphertext was successfuly authenticated. Raise exception otherwise.</p>
 </dd>
 </dl>
 </section>
-<section id="raises">
-<h4>Raises<a class="headerlink" href="#raises" title="Link to this heading">¶</a></h4>
+<section id="id6">
+<h4>Raises<a class="headerlink" href="#id6" title="Link to this heading">¶</a></h4>
 <dl class="simple">
 <dt>ValueError</dt><dd><p>If the MAC is invalid.</p>
 </dd>
@@ -672,7 +758,7 @@ available within the ciphertext structure.</p>
 <p>The IV is included in the computation of the MAC. In fact, all cipher parameters are included: the encryption function returns a JSON object from
 a dictionary composed of the cipher parameters (e.g., algorithm, mode, IV), and the ciphertext. The MAC function uses the whole JSON object/string
 to compute the MAC, prepended with the HMAC algorithm + associatedData.</p>
-<p>The MAC key is computed as sha2(b’Poor Mans Key Extractor” + key).</p>
+<p>The MAC key is derived using HMAC-based key separation.</p>
 </section>
 </dd></dl>
 
@@ -682,8 +768,8 @@ to compute the MAC, prepended with the HMAC algorithm + associatedData.</p>
 <dd><p>Encrypts a message in AEAD mode (Authenticated Encryption with Associated Data) using the superclass symmetric encryption parameters.
 The MAC is computed with both the ciphertext and associated data (and other cryptosystem parameters), but the associated data is not encrypted, nor
 saved within the ciphertext structure.</p>
-<section id="id1">
-<h4>Parameters<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h4>
+<section id="id7">
+<h4>Parameters<a class="headerlink" href="#id7" title="Link to this heading">¶</a></h4>
 <dl class="simple">
 <dt>msg<span class="classifier">str or byte str</span></dt><dd><p>The message to be encrypted.</p>
 </dd>
@@ -691,8 +777,8 @@ saved within the ciphertext structure.</p>
 </dd>
 </dl>
 </section>
-<section id="id2">
-<h4>Returns<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h4>
+<section id="id8">
+<h4>Returns<a class="headerlink" href="#id8" title="Link to this heading">¶</a></h4>
 <dl>
 <dt>dict</dt><dd><dl>
 <dt>Dictionary structure containing:</dt><dd><dl>
@@ -711,12 +797,12 @@ saved within the ciphertext structure.</p>
 </dd>
 </dl>
 </section>
-<section id="id3">
-<h4>Notes<a class="headerlink" href="#id3" title="Link to this heading">¶</a></h4>
+<section id="id9">
+<h4>Notes<a class="headerlink" href="#id9" title="Link to this heading">¶</a></h4>
 <p>The IV is included in the computation of the MAC. In fact, all cipher parameters are included: the encryption function returns a JSON object from
 a dictionary composed of the cipher parameters (e.g., algorithm, mode, IV), and the ciphertext. The MAC function uses the whole JSON object/string
 to compute the MAC, prepended with the HMAC algorithm + associatedData.</p>
-<p>The MAC key is computed as sha2(b’Poor Mans Key Extractor” + key).</p>
+<p>The MAC key is derived using HMAC-based key separation.</p>
 </section>
 </dd></dl>
 
@@ -749,8 +835,8 @@ symmetric key.</p>
 <span class="sig-name descname"><span class="pre">mac</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">msg</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">associatedData</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">b''</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/symcrypto.html#MessageAuthenticator.mac"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#symcrypto.MessageAuthenticator.mac" title="Link to this definition">¶</a></dt>
 <dd><p>Authenticates (MAC) a message. The MAC is computed as:
 MAC = HMAC(key, algorithm + associatedData + message).</p>
-<section id="id4">
-<h3>Parameters<a class="headerlink" href="#id4" title="Link to this heading">¶</a></h3>
+<section id="id10">
+<h3>Parameters<a class="headerlink" href="#id10" title="Link to this heading">¶</a></h3>
 <dl class="simple">
 <dt>msg<span class="classifier">str or byte str</span></dt><dd><p>The message serving as input to the HMAC algorithm, in addition to the HMAC algorithm and associated data.</p>
 </dd>
@@ -758,8 +844,8 @@ MAC = HMAC(key, algorithm + associatedData + message).</p>
 </dd>
 </dl>
 </section>
-<section id="id5">
-<h3>Returns<a class="headerlink" href="#id5" title="Link to this heading">¶</a></h3>
+<section id="id11">
+<h3>Returns<a class="headerlink" href="#id11" title="Link to this heading">¶</a></h3>
 <dl class="simple">
 <dt>dict</dt><dd><p>Dictionary composed of the MAC algorithm, the MACed message (or ciphertext), and the digest computed by MACing HMAC_algorithm + associatedData + msg.</p>
 </dd>
@@ -771,8 +857,8 @@ MAC = HMAC(key, algorithm + associatedData + message).</p>
 <dt class="sig sig-object py" id="symcrypto.MessageAuthenticator.verify">
 <span class="sig-name descname"><span class="pre">verify</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">msgAndDigest</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">associatedData</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">b''</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/symcrypto.html#MessageAuthenticator.verify"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#symcrypto.MessageAuthenticator.verify" title="Link to this definition">¶</a></dt>
 <dd><p>Verifies whether the MAC digest from input ciphertext and digest matches the computed one over ciphertext and associated data.</p>
-<section id="id6">
-<h3>Parameters<a class="headerlink" href="#id6" title="Link to this heading">¶</a></h3>
+<section id="id12">
+<h3>Parameters<a class="headerlink" href="#id12" title="Link to this heading">¶</a></h3>
 <dl class="simple">
 <dt>msgAndDigest<span class="classifier">dict</span></dt><dd><p>Dictionary composed of the MAC algorithm, the MACed message (or ciphertext), and the digest computed by MACing HMAC_algorithm + associatedData + msg.
 It is the format generated by the mac() function within this class.</p>
@@ -781,15 +867,15 @@ It is the format generated by the mac() function within this class.</p>
 </dd>
 </dl>
 </section>
-<section id="id7">
-<h3>Returns<a class="headerlink" href="#id7" title="Link to this heading">¶</a></h3>
+<section id="id13">
+<h3>Returns<a class="headerlink" href="#id13" title="Link to this heading">¶</a></h3>
 <dl class="simple">
 <dt>bool</dt><dd><p>True if the digests match, False otherwise.</p>
 </dd>
 </dl>
 </section>
-<section id="id8">
-<h3>Raises<a class="headerlink" href="#id8" title="Link to this heading">¶</a></h3>
+<section id="id14">
+<h3>Raises<a class="headerlink" href="#id14" title="Link to this heading">¶</a></h3>
 <dl class="simple">
 <dt>ValueError</dt><dd><p>If the HMAC algorithm is not supported.</p>
 </dd>
@@ -878,7 +964,7 @@ symmetric key.</p>
             
             <a href="https://github.com/pradyunsg/furo">Furo</a>
             <div class="last-updated">
-              Last updated on Feb 08, 2026</div>
+              Last updated on Dec 13, 2026</div>
           </div>
           <div class="right-details">
             
@@ -905,6 +991,11 @@ symmetric key.</p>
 <li><a class="reference internal" href="#typical-use-cases">Typical Use Cases</a></li>
 <li><a class="reference internal" href="#example-usage">Example Usage</a></li>
 <li><a class="reference internal" href="#module-symcrypto">API Reference</a><ul>
+<li><a class="reference internal" href="#symcrypto.AESGCMCryptoAbstraction"><code class="docutils literal notranslate"><span class="pre">AESGCMCryptoAbstraction</span></code></a><ul>
+<li><a class="reference internal" href="#symcrypto.AESGCMCryptoAbstraction.decrypt"><code class="docutils literal notranslate"><span class="pre">AESGCMCryptoAbstraction.decrypt()</span></code></a></li>
+<li><a class="reference internal" href="#symcrypto.AESGCMCryptoAbstraction.encrypt"><code class="docutils literal notranslate"><span class="pre">AESGCMCryptoAbstraction.encrypt()</span></code></a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#symcrypto.AuthenticatedCryptoAbstraction"><code class="docutils literal notranslate"><span class="pre">AuthenticatedCryptoAbstraction</span></code></a><ul>
 <li><a class="reference internal" href="#symcrypto.AuthenticatedCryptoAbstraction.decrypt"><code class="docutils literal notranslate"><span class="pre">AuthenticatedCryptoAbstraction.decrypt()</span></code></a></li>
 <li><a class="reference internal" href="#symcrypto.AuthenticatedCryptoAbstraction.encrypt"><code class="docutils literal notranslate"><span class="pre">AuthenticatedCryptoAbstraction.encrypt()</span></code></a></li>
@@ -934,7 +1025,7 @@ symmetric key.</p>
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=fa973c52"></script>
+</div><script src="../_static/documentation_options.js?v=53d74834"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

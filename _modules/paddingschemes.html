@@ -6,7 +6,7 @@
         <link rel="prefetch" href="../_static/charm_logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
-        <title>paddingschemes - Charm-Crypto v0.62</title>
+        <title>paddingschemes - Charm-Crypto v0.63</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -167,7 +167,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">Charm-Crypto v0.62</div></a>
+      <a href="../index.html"><div class="brand">Charm-Crypto v0.63</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -371,6 +371,7 @@
 </ul>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../release_notes.html">Release Notes</a><input aria-label="Toggle navigation of Release Notes" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../updates_063.html">Changes in v0.63</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_062.html">Changes in v0.62</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_061.html">Changes in v0.61</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_060.html">Changes in v0.60</a></li>
@@ -416,9 +417,11 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">charm.toolbox.securerandom</span><span class="w"> </span><span class="kn">import</span> <span class="n">SecureRandomFactory</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">charm.core.crypto.cryptobase</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">hmac</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">struct</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 
 <span class="n">debug</span> <span class="o">=</span> <span class="kc">False</span>
 
@@ -428,13 +431,16 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">OAEPEncryptionPadding</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">&#39;&#39;&#39;</span>
 <span class="sd">    :Authors: Gary Belvin</span>
-<span class="sd">    </span>
+
 <span class="sd">    OAEPEncryptionPadding</span>
-<span class="sd">    </span>
+
 <span class="sd">    Implements the OAEP padding scheme.  Appropriate for RSA-OAEP encryption.</span>
 <span class="sd">    Implemented according to PKCS#1 v2.1 Section 7 ftp://ftp.rsasecurity.com/pub/pkcs/pkcs-1/pkcs-1v2-1.pdf</span>
 <span class="sd">    &#39;&#39;&#39;</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">_hash_type</span> <span class="o">=</span><span class="s1">&#39;sha1&#39;</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">_hash_type</span> <span class="o">=</span><span class="s1">&#39;sha256&#39;</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">_hash_type</span> <span class="o">==</span> <span class="s1">&#39;sha1&#39;</span><span class="p">:</span>
+            <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="s2">&quot;SHA-1 is deprecated for OAEP padding. Use &#39;sha256&#39; or stronger.&quot;</span><span class="p">,</span>
+                          <span class="ne">DeprecationWarning</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="s2">&quot;OAEPEncryptionPadding&quot;</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">hashFn</span> <span class="o">=</span> <span class="n">hashFunc</span><span class="p">(</span><span class="n">_hash_type</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">hashFnOutputBytes</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">hashlib</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="n">_hash_type</span><span class="p">)</span><span class="o">.</span><span class="n">digest</span><span class="p">())</span>
@@ -557,8 +563,11 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">hashFunc</span><span class="p">:</span>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">_hash_type</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
         <span class="k">if</span> <span class="n">_hash_type</span> <span class="o">==</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">hashObj</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="s1">&#39;sha1&#39;</span><span class="p">)</span>  <span class="c1"># nosec B324 - SHA1 default for historical compatibility</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">hashObj</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="s1">&#39;sha256&#39;</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">_hash_type</span> <span class="o">==</span> <span class="s1">&#39;sha1&#39;</span><span class="p">:</span>
+                <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="s2">&quot;SHA-1 is deprecated. Use &#39;sha256&#39; or stronger.&quot;</span><span class="p">,</span>
+                              <span class="ne">DeprecationWarning</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">hashObj</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="n">_hash_type</span><span class="p">)</span>
         
     <span class="c1">#message must be a binary string</span>
@@ -576,13 +585,16 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">PSSPadding</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">&#39;&#39;&#39;</span>
 <span class="sd">    :Authors: Gary Belvin</span>
-<span class="sd">    </span>
+
 <span class="sd">    PSSSignaturePadding</span>
-<span class="sd">    </span>
-<span class="sd">    Implements the PSS signature padding scheme.  Appropriate for RSA-PSS signing. </span>
+
+<span class="sd">    Implements the PSS signature padding scheme.  Appropriate for RSA-PSS signing.</span>
 <span class="sd">    Implemented according to section 8 of ftp://ftp.rsasecurity.com/pub/pkcs/pkcs-1/pkcs-1v2-1.pdf.</span>
 <span class="sd">    &#39;&#39;&#39;</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">_hash_type</span> <span class="o">=</span><span class="s1">&#39;sha1&#39;</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">_hash_type</span> <span class="o">=</span><span class="s1">&#39;sha256&#39;</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">_hash_type</span> <span class="o">==</span> <span class="s1">&#39;sha1&#39;</span><span class="p">:</span>
+            <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="s2">&quot;SHA-1 is deprecated for PSS padding. Use &#39;sha256&#39; or stronger.&quot;</span><span class="p">,</span>
+                          <span class="ne">DeprecationWarning</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">hashFn</span> <span class="o">=</span> <span class="n">hashFunc</span><span class="p">(</span><span class="n">_hash_type</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">hLen</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">hashlib</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="n">_hash_type</span><span class="p">)</span><span class="o">.</span><span class="n">digest</span><span class="p">())</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">sLen</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">hLen</span> <span class="c1"># The length of the default salt</span>
@@ -864,8 +876,20 @@
 
 <div class="viewcode-block" id="PKCS7Padding.decode">
 <a class="viewcode-back" href="../toolbox/paddingschemes.html#paddingschemes.PKCS7Padding.decode">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">decode</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">_bytes</span><span class="p">):</span>
-        <span class="k">return</span> <span class="n">_bytes</span><span class="p">[:</span><span class="o">-</span><span class="p">(</span><span class="n">_bytes</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])]</span></div>
+    <span class="k">def</span><span class="w"> </span><span class="nf">decode</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">_bytes</span><span class="p">):</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">_bytes</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Invalid padding: empty input&quot;</span><span class="p">)</span>
+        <span class="n">pad_len</span> <span class="o">=</span> <span class="n">_bytes</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">pad_len</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">pad_len</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">block_size</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Invalid padding: pad length out of range&quot;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">_bytes</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">pad_len</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Invalid padding: input shorter than pad length&quot;</span><span class="p">)</span>
+        <span class="c1"># Constant-time check: verify all padding bytes match expected value</span>
+        <span class="n">padding</span> <span class="o">=</span> <span class="n">_bytes</span><span class="p">[</span><span class="o">-</span><span class="n">pad_len</span><span class="p">:]</span>
+        <span class="n">expected</span> <span class="o">=</span> <span class="nb">bytes</span><span class="p">([</span><span class="n">pad_len</span><span class="p">])</span> <span class="o">*</span> <span class="n">pad_len</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">hmac</span><span class="o">.</span><span class="n">compare_digest</span><span class="p">(</span><span class="n">padding</span><span class="p">,</span> <span class="n">expected</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Invalid padding: incorrect padding bytes&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">_bytes</span><span class="p">[:</span><span class="o">-</span><span class="n">pad_len</span><span class="p">]</span></div>
 
 
 
@@ -894,7 +918,7 @@
             
             <a href="https://github.com/pradyunsg/furo">Furo</a>
             <div class="last-updated">
-              Last updated on Feb 08, 2026</div>
+              Last updated on Dec 13, 2026</div>
           </div>
           <div class="right-details">
             
@@ -909,7 +933,7 @@
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=fa973c52"></script>
+</div><script src="../_static/documentation_options.js?v=53d74834"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

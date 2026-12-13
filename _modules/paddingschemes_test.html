@@ -6,7 +6,7 @@
         <link rel="prefetch" href="../_static/charm_logo.png" as="image">
 
     <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
-        <title>paddingschemes_test - Charm-Crypto v0.62</title>
+        <title>paddingschemes_test - Charm-Crypto v0.63</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -167,7 +167,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">Charm-Crypto v0.62</div></a>
+      <a href="../index.html"><div class="brand">Charm-Crypto v0.63</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -371,6 +371,7 @@
 </ul>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../release_notes.html">Release Notes</a><input aria-label="Toggle navigation of Release Notes" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../updates_063.html">Changes in v0.63</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_062.html">Changes in v0.62</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_061.html">Changes in v0.61</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../updates_060.html">Changes in v0.60</a></li>
@@ -416,6 +417,7 @@
 <span class="sd">:Authors: Gary Belvin</span>
 <span class="sd">&#39;&#39;&#39;</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">unittest</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">from</span><span class="w">  </span><span class="nn">charm.toolbox.paddingschemes</span><span class="w"> </span><span class="kn">import</span> <span class="n">OAEPEncryptionPadding</span><span class="p">,</span> <span class="n">MGF1</span><span class="p">,</span> <span class="n">hashFunc</span><span class="p">,</span> <span class="n">PSSPadding</span><span class="p">,</span> <span class="n">PKCS7Padding</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">binascii</span><span class="w"> </span><span class="kn">import</span> <span class="n">a2b_hex</span>
 
@@ -471,7 +473,10 @@
             <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;seedMask=&gt;&quot;</span><span class="p">,</span> <span class="n">seedMask</span><span class="p">)</span>   <span class="c1">#Correct</span>
             <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;maskedseed=&gt;&quot;</span><span class="p">,</span> <span class="n">maskedSeed</span><span class="p">)</span>
 
-        <span class="n">c</span> <span class="o">=</span> <span class="n">OAEPEncryptionPadding</span><span class="p">()</span>
+        <span class="c1"># Test vector uses SHA-1; explicitly pass sha1 for vector compatibility</span>
+        <span class="k">with</span> <span class="n">warnings</span><span class="o">.</span><span class="n">catch_warnings</span><span class="p">():</span>
+            <span class="n">warnings</span><span class="o">.</span><span class="n">simplefilter</span><span class="p">(</span><span class="s2">&quot;ignore&quot;</span><span class="p">,</span> <span class="ne">DeprecationWarning</span><span class="p">)</span>
+            <span class="n">c</span> <span class="o">=</span> <span class="n">OAEPEncryptionPadding</span><span class="p">(</span><span class="s1">&#39;sha1&#39;</span><span class="p">)</span>
         <span class="n">E</span> <span class="o">=</span> <span class="n">c</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="mi">128</span><span class="p">,</span><span class="s2">&quot;&quot;</span><span class="p">,</span><span class="n">seed</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="n">EM</span><span class="p">,</span> <span class="n">E</span><span class="p">)</span></div>
 
@@ -481,7 +486,9 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">testOAEPRoundTripEquiv</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="n">oaep</span> <span class="o">=</span> <span class="n">OAEPEncryptionPadding</span><span class="p">()</span>
         <span class="n">m</span> <span class="o">=</span> <span class="sa">b</span><span class="s1">&#39;This is a test message&#39;</span>
-        <span class="n">ct</span> <span class="o">=</span> <span class="n">oaep</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="mi">64</span><span class="p">)</span>
+        <span class="c1"># With SHA-256, the encoded message needs to be large enough to hold</span>
+        <span class="c1"># 2*hLen (64) + 2 + len(m) bytes. Use 128 bytes for SHA-256 compatibility.</span>
+        <span class="n">ct</span> <span class="o">=</span> <span class="n">oaep</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="mi">128</span><span class="p">)</span>
         <span class="n">pt</span> <span class="o">=</span> <span class="n">oaep</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">ct</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">pt</span><span class="p">,</span> <span class="s1">&#39;Decoded message is not equal to encoded message</span><span class="se">\n</span><span class="s1">&#39;</span>\
                          <span class="s1">&#39;ct: </span><span class="si">%s</span><span class="se">\n</span><span class="s1">m:  </span><span class="si">%s</span><span class="se">\n</span><span class="s1">pt: </span><span class="si">%s</span><span class="s1">&#39;</span> <span class="o">%</span> <span class="p">(</span><span class="n">ct</span><span class="p">,</span> <span class="n">m</span><span class="p">,</span> <span class="n">pt</span><span class="p">))</span></div>
@@ -503,8 +510,12 @@
 <div class="viewcode-block" id="PaddingSchemesTest.testMFGvector">
 <a class="viewcode-back" href="../test/paddingschemes_test.html#paddingschemes_test.PaddingSchemesTest.testMFGvector">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">testMFGvector</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-        <span class="n">hashFn</span> <span class="o">=</span> <span class="n">OAEPEncryptionPadding</span><span class="p">()</span><span class="o">.</span><span class="n">hashFn</span>
-        <span class="n">hLen</span> <span class="o">=</span>  <span class="n">OAEPEncryptionPadding</span><span class="p">()</span><span class="o">.</span><span class="n">hashFnOutputBytes</span>
+        <span class="c1"># Test vector uses SHA-1</span>
+        <span class="k">with</span> <span class="n">warnings</span><span class="o">.</span><span class="n">catch_warnings</span><span class="p">():</span>
+            <span class="n">warnings</span><span class="o">.</span><span class="n">simplefilter</span><span class="p">(</span><span class="s2">&quot;ignore&quot;</span><span class="p">,</span> <span class="ne">DeprecationWarning</span><span class="p">)</span>
+            <span class="n">oaep</span> <span class="o">=</span> <span class="n">OAEPEncryptionPadding</span><span class="p">(</span><span class="s1">&#39;sha1&#39;</span><span class="p">)</span>
+        <span class="n">hashFn</span> <span class="o">=</span> <span class="n">oaep</span><span class="o">.</span><span class="n">hashFn</span>
+        <span class="n">hLen</span> <span class="o">=</span> <span class="n">oaep</span><span class="o">.</span><span class="n">hashFnOutputBytes</span>
         <span class="n">seed</span>  <span class="o">=</span> <span class="n">a2b_hex</span><span class="p">(</span><span class="nb">bytes</span><span class="p">(</span><span class="s2">&quot;aa fd 12 f6 59 ca e6 34 89 b4 79 e5 07 6d de c2 f0 6c b5 8f&quot;</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">&#39; &#39;</span> <span class="p">,</span><span class="s1">&#39;&#39;</span><span class="p">),</span><span class="s1">&#39;utf-8&#39;</span><span class="p">))</span>
         <span class="c1">#dbmask = dbMask = MGF (seed , 107):</span>
         <span class="n">dbmask</span><span class="o">=</span> <span class="n">a2b_hex</span><span class="p">(</span><span class="nb">bytes</span><span class="p">(</span><span class="s2">&quot;06 e1 de b2 36 9a a5 a5 c7 07 d8 2c 8e 4e 93 24 8a c7 83 de e0 b2 c0 46</span><span class="se">\</span>
@@ -638,7 +649,10 @@
             <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;EM    =&gt;&quot;</span><span class="p">,</span> <span class="n">EM</span><span class="p">)</span>
             <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;EMLen =&gt;&quot;</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">EM</span><span class="p">))</span>
         
-        <span class="n">pss</span> <span class="o">=</span> <span class="n">PSSPadding</span><span class="p">()</span>
+        <span class="c1"># Test vector uses SHA-1; explicitly pass sha1 for vector compatibility</span>
+        <span class="k">with</span> <span class="n">warnings</span><span class="o">.</span><span class="n">catch_warnings</span><span class="p">():</span>
+            <span class="n">warnings</span><span class="o">.</span><span class="n">simplefilter</span><span class="p">(</span><span class="s2">&quot;ignore&quot;</span><span class="p">,</span> <span class="ne">DeprecationWarning</span><span class="p">)</span>
+            <span class="n">pss</span> <span class="o">=</span> <span class="n">PSSPadding</span><span class="p">(</span><span class="s1">&#39;sha1&#39;</span><span class="p">)</span>
         <span class="n">realEM</span> <span class="o">=</span> <span class="n">pss</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">m</span><span class="p">,</span><span class="nb">len</span><span class="p">(</span><span class="n">EM</span><span class="p">)</span><span class="o">*</span><span class="mi">8</span><span class="p">,</span><span class="n">salt</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="n">EM</span><span class="p">,</span> <span class="n">realEM</span><span class="p">)</span></div>
 
@@ -715,7 +729,7 @@
             
             <a href="https://github.com/pradyunsg/furo">Furo</a>
             <div class="last-updated">
-              Last updated on Feb 08, 2026</div>
+              Last updated on Dec 13, 2026</div>
           </div>
           <div class="right-details">
             
@@ -730,7 +744,7 @@
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=fa973c52"></script>
+</div><script src="../_static/documentation_options.js?v=53d74834"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
